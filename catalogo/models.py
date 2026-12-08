@@ -1,3 +1,4 @@
+import logging
 import os
 from io import BytesIO
 
@@ -8,6 +9,8 @@ from django.db import models
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from PIL import Image, ImageOps
+
+logger = logging.getLogger(__name__)
 
 MAX_LADO = 1200          # px del lado más largo
 CALIDAD_WEBP = 82        # 75-85 es un buen equilibrio peso/calidad
@@ -44,6 +47,17 @@ def _optimizar_campo_imagen(campo):
     img.save(buffer, format="WEBP", quality=CALIDAD_WEBP, method=6)
     nombre = os.path.splitext(os.path.basename(campo.name))[0] + ".webp"
     campo.save(nombre, ContentFile(buffer.getvalue()), save=False)
+
+
+def _borrar_archivo_storage(storage, nombre):
+    """Elimina el archivo del storage activo (disco local o R2)."""
+    if not nombre:
+        return
+    try:
+        storage.delete(nombre)
+    except Exception:
+        # No impedimos borrar el registro de la base si R2 falla; queda el log.
+        logger.exception("No se pudo eliminar el archivo de imágenes: %s", nombre)
 
 
 class Categoria(models.Model):
@@ -107,15 +121,24 @@ class Producto(models.Model):
         return 0 < self.stock <= 3
 
     def save(self, *args, **kwargs):
+        imagen_anterior = None
+        if self.pk:
+            imagen_anterior = (
+                Producto.objects.filter(pk=self.pk)
+                .values_list("imagen", flat=True)
+                .first()
+            )
         # Solo procesa cuando se sube una imagen nueva (aún no guardada en el storage)
         if self.imagen and not getattr(self.imagen, "_committed", True):
             _optimizar_campo_imagen(self.imagen)
         super().save(*args, **kwargs)
 
-    def delete(self, *args, **kwargs):
-        if self.imagen:
-            self.imagen.delete(save=False)  # libera espacio al borrar el producto
-        super().delete(*args, **kwargs)
+        # Si se reemplazó o quitó la portada, borra el archivo anterior (también en R2).
+        imagen_nueva = getattr(self.imagen, "name", "") or ""
+        if imagen_anterior and imagen_anterior != imagen_nueva:
+            _borrar_archivo_storage(
+                self._meta.get_field("imagen").storage, imagen_anterior
+            )
 
     @property
     def lista_especificaciones(self):
@@ -174,15 +197,37 @@ class ImagenProducto(models.Model):
                     f"Este producto ya tiene {MAX_IMAGENES_PRODUCTO} imágenes. "
                     "Elimina una antes de agregar otra."
                 )
+        imagen_anterior = None
+        if self.pk:
+            imagen_anterior = (
+                ImagenProducto.objects.filter(pk=self.pk)
+                .values_list("imagen", flat=True)
+                .first()
+            )
         if self.imagen and not getattr(self.imagen, "_committed", True):
             _optimizar_campo_imagen(self.imagen)
         super().save(*args, **kwargs)
 
+        imagen_nueva = getattr(self.imagen, "name", "") or ""
+        if imagen_anterior and imagen_anterior != imagen_nueva:
+            _borrar_archivo_storage(
+                self._meta.get_field("imagen").storage, imagen_anterior
+            )
+
 
 @receiver(post_delete, sender=ImagenProducto)
 def _borrar_archivo_imagen(sender, instance, **kwargs):
-    if instance.imagen:
-        instance.imagen.delete(save=False)
+    _borrar_archivo_storage(
+        instance.imagen.storage, getattr(instance.imagen, "name", "")
+    )
+
+
+@receiver(post_delete, sender=Producto)
+def _borrar_portada_producto(sender, instance, **kwargs):
+    """Cubre tanto delete() como borrados masivos desde el admin o un QuerySet."""
+    _borrar_archivo_storage(
+        instance.imagen.storage, getattr(instance.imagen, "name", "")
+    )
 
 
 class Perfil(models.Model):

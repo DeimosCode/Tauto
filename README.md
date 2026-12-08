@@ -299,6 +299,13 @@ R2_PUBLIC_DOMAIN=img.tudominio.cl
 `R2_PUBLIC_DOMAIN` debe ser un dominio público asociado al bucket (o un dominio personalizado).
 Sin R2, la tienda funciona, pero las imágenes nuevas no sobreviven a los despliegues.
 
+Al eliminar o reemplazar una imagen (portada o galería) desde la tienda o el admin, el archivo
+también se elimina del R2. Esto cubre el borrado individual, el borrado masivo de productos y
+el reemplazo de la portada. El token de R2 debe tener permiso de **Object Read & Write**
+(incluye `DeleteObject`). Si el bucket tiene *versioning* activado, el objeto se marca como
+eliminado pero las versiones anteriores pueden seguir ocupando espacio hasta que apliques una
+política de ciclo de vida.
+
 ### Base de datos y datos iniciales
 
 - Las migraciones se ejecutan en cada build con `python manage.py migrate`.

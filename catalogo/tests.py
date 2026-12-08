@@ -92,6 +92,54 @@ class TiendaTests(TestCase):
         with self.assertRaises(ValidationError):
             ImagenProducto.objects.create(producto=producto, imagen=imagen_png("extra.png"))
 
+    def test_eliminar_producto_borra_portada_y_galeria(self):
+        producto = self.crear_producto(con_imagen=True)
+        galeria = ImagenProducto.objects.create(producto=producto, imagen=imagen_png("g.png"))
+        storage = producto.imagen.storage
+        portada = producto.imagen.name
+        foto = galeria.imagen.name
+        self.assertTrue(storage.exists(portada))
+        self.assertTrue(storage.exists(foto))
+
+        producto.delete()
+
+        self.assertFalse(storage.exists(portada))
+        self.assertFalse(storage.exists(foto))
+
+    def test_borrado_masivo_de_producto_borra_portada(self):
+        producto = self.crear_producto(con_imagen=True, pn="MASIVO-1")
+        storage = producto.imagen.storage
+        portada = producto.imagen.name
+        self.assertTrue(storage.exists(portada))
+
+        Producto.objects.filter(pk=producto.pk).delete()
+
+        self.assertFalse(storage.exists(portada))
+
+    def test_reemplazar_portada_borra_archivo_anterior(self):
+        producto = self.crear_producto(con_imagen=True, pn="REEMPLAZO-1")
+        storage = producto.imagen.storage
+        portada_anterior = producto.imagen.name
+
+        producto.imagen = imagen_png("nueva.png", color=(10, 100, 200))
+        producto.save()
+        portada_nueva = producto.imagen.name
+
+        self.assertNotEqual(portada_anterior, portada_nueva)
+        self.assertFalse(storage.exists(portada_anterior))
+        self.assertTrue(storage.exists(portada_nueva))
+
+    def test_eliminar_imagen_de_galeria_borra_archivo(self):
+        producto = self.crear_producto(pn="GALERIA-1")
+        galeria = ImagenProducto.objects.create(producto=producto, imagen=imagen_png("g.png"))
+        storage = galeria.imagen.storage
+        archivo = galeria.imagen.name
+        self.assertTrue(storage.exists(archivo))
+
+        galeria.delete()
+
+        self.assertFalse(storage.exists(archivo))
+
     def test_cliente_no_puede_entrar_a_gestion(self):
         self.client.force_login(self.cliente)
         respuesta = self.client.get("/gestion/pedidos/")
