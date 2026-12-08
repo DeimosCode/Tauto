@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+{% block title %}{{ titulo }} · {{ site_nombre }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="migas" aria-label="Migas de pan">
+    <a href="{% url 'panel' %}">Panel interno</a>
+    <span class="sep">/</span>
+    <a href="{% url 'gestion_pedidos' %}">Gestión de pedidos</a>
+    <span class="sep">/</span>
+    <span>{% if es_edicion %}Editar #{{ pedido.pk }}{% else %}Nueva orden{% endif %}</span>
+  </nav>
+
+  <div class="pedidos-cabecera">
+    <div>
+      <h1>{{ titulo }}</h1>
+      <p>{% if es_edicion %}Actualiza los datos de la orden #{{ pedido.pk }}. Los productos se mantienen como fueron registrados.{% else %}Registra una venta presencial, telefónica o por WhatsApp. El stock se descuenta al guardar.{% endif %}</p>
+    </div>
+    {% if es_edicion %}<a class="btn btn-sec" href="{% url 'pedido_detalle' pedido.pk %}">Ver orden</a>{% endif %}
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="panel">
+      <div class="form-seccion">
+        <h2><span class="num">1</span> Cliente y estado</h2>
+        <div class="fila-campos">
+          <div class="campo">
+            <label for="{{ form.usuario.id_for_label }}">{{ form.usuario.label }}</label>
+            {{ form.usuario }}
+            <small class="ayuda">La orden debe quedar asociada a un cliente registrado.</small>
+            {% for e in form.usuario.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+          <div class="campo">
+            <label for="{{ form.estado.id_for_label }}">Estado inicial / actual</label>
+            {{ form.estado }}
+            {% for e in form.estado.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+        </div>
+        <div class="campo" style="margin-bottom:0">
+          <label for="{{ form.metodo_entrega.id_for_label }}">Forma de entrega</label>
+          {{ form.metodo_entrega }}
+          {% for e in form.metodo_entrega.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-seccion">
+        <h2><span class="num">2</span> Datos de contacto</h2>
+        <div class="fila-campos">
+          <div class="campo">
+            <label for="{{ form.nombre_contacto.id_for_label }}">Nombre de contacto</label>
+            {{ form.nombre_contacto }}
+            {% for e in form.nombre_contacto.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+          <div class="campo">
+            <label for="{{ form.telefono.id_for_label }}">Teléfono</label>
+            {{ form.telefono }}
+            {% for e in form.telefono.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+        </div>
+        <div class="campo" style="margin-bottom:0">
+          <label for="{{ form.email_contacto.id_for_label }}">Correo electrónico</label>
+          {{ form.email_contacto }}
+          {% for e in form.email_contacto.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-seccion">
+        <h2><span class="num">3</span> Entrega</h2>
+        <div class="fila-campos">
+          <div class="campo">
+            <label for="{{ form.region.id_for_label }}">Región</label>
+            {{ form.region }}
+            {% for e in form.region.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+          <div class="campo">
+            <label for="{{ form.comuna.id_for_label }}">Comuna</label>
+            {{ form.comuna }}
+            {% for e in form.comuna.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+        </div>
+        <div class="campo">
+          <label for="{{ form.direccion.id_for_label }}">Dirección</label>
+          {{ form.direccion }}
+          {% for e in form.direccion.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="campo">
+          <label for="{{ form.referencia.id_for_label }}">Referencia</label>
+          {{ form.referencia }}
+          {% for e in form.referencia.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="campo" style="margin-bottom:0">
+          <label for="{{ form.seguimiento.id_for_label }}">Número de seguimiento</label>
+          {{ form.seguimiento }}
+          {% for e in form.seguimiento.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-seccion">
+        <h2><span class="num">4</span> Notas</h2>
+        <div class="fila-campos">
+          <div class="campo" style="margin-bottom:0">
+            <label for="{{ form.nota_cliente.id_for_label }}">Nota del cliente</label>
+            {{ form.nota_cliente }}
+            {% for e in form.nota_cliente.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+          <div class="campo" style="margin-bottom:0">
+            <label for="{{ form.nota_interna.id_for_label }}">Nota interna</label>
+            {{ form.nota_interna }}
+            {% for e in form.nota_interna.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+        </div>
+      </div>
+
+      {% if not es_edicion %}
+      <div class="form-seccion">
+        <h2><span class="num">5</span> Productos de la orden</h2>
+        {% if form.non_field_errors or formset.non_form_errors %}
+          <div class="errores-form">
+            {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+            {% for e in formset.non_form_errors %}<p>{{ e }}</p>{% endfor %}
+          </div>
+        {% endif %}
+        {{ formset.management_form }}
+        <p class="ayuda" style="margin-bottom:14px">Selecciona producto y cantidad. Puedes usar hasta 5 líneas; deja en blanco las que no necesites. Si repites un producto, se suman las cantidades.</p>
+        <div id="lineas-pedido">
+          {% for f in formset %}
+          <div class="linea-pedido">
+            <div>
+              <label for="{{ f.producto.id_for_label }}">Producto {{ forloop.counter }}</label>
+              {{ f.producto }}
+              {% for e in f.producto.errors %}<span class="error">{{ e }}</span>{% endfor %}
+            </div>
+            <div>
+              <label for="{{ f.cantidad.id_for_label }}">Cantidad</label>
+              {{ f.cantidad }}
+              {% for e in f.cantidad.errors %}<span class="error">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+          {% for e in f.non_field_errors %}<span class="error">{{ e }}</span>{% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <div class="form-seccion">
+        <h2><span class="num">5</span> Productos de la orden</h2>
+        {% if form.non_field_errors %}
+          <div class="errores-form">
+            {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+          </div>
+        {% endif %}
+        <div class="responsive-tabla">
+          <table class="tabla-items">
+            <thead><tr><th>Producto</th><th>Precio</th><th>Cant.</th><th class="num">Subtotal</th></tr></thead>
+            <tbody>
+              {% for i in items %}
+              <tr>
+                <td><strong>{{ i.nombre }}</strong><br><span class="ayuda">PN {{ i.pn }}</span></td>
+                <td>{{ i.precio_unitario|clp }}</td>
+                <td>{{ i.cantidad }}</td>
+                <td class="num">{{ i.subtotal|clp }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="ayuda" style="margin-top:10px">Para cambiar los productos, anula esta orden y crea una nueva.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="acciones-pedido" style="margin-top:18px">
+      <button type="submit" class="btn btn-grande">{% if es_edicion %}Guardar cambios{% else %}Crear orden{% endif %}</button>
+      <a class="btn btn-sec" href="{% if es_edicion %}{% url 'pedido_detalle' pedido.pk %}{% else %}{% url 'gestion_pedidos' %}{% endif %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+# Blueprint de Render para la tienda.
+# Al conectar el repositorio, Render detecta este archivo y crea el servicio web + PostgreSQL.
+# Ajusta "plan" a "starter" o superior si no quieres el plan gratuito (los servicios free se suspenden).
+services:
+  - type: web
+    name: tienda
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: bash build.sh
+    startCommand: gunicorn tienda.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /healthz/
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: SECURE_SSL_REDIRECT
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tienda-db
+          property: connectionString
+      - key: SITE_NAME
+        value: "Mi Tienda"
+      - key: SITE_TAGLINE
+        value: "Repuestos y accesorios para tu auto"
+      - key: SITE_EMAIL
+        value: "ventas@mitienda.cl"
+      - key: SITE_PHONE
+        value: "+56 9 1234 5678"
+      - key: SITE_WHATSAPP
+        value: "56912345678"
+      - key: SITE_ADDRESS
+        value: "Av. Siempre Viva 1234, Santiago"
+      - key: SITE_HOURS
+        value: "Lun a Vie 9:00–18:00 · Sáb 10:00–14:00"
+      - key: ENVIO_COSTO
+        value: "3990"
+      - key: ENVIO_GRATIS_DESDE
+        value: "50000"
+      - key: TBK_ENV
+        value: "integration"
+
+databases:
+  - name: tienda-db
+    databaseName: tienda
+    user: tienda
+    plan: free
+    region: oregon

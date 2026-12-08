@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Redirigiendo a Webpay · {{ site_nombre }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth-fondo">
+    <div class="auth-card" style="text-align:center">
+      <h1 style="font-size:1.35rem">Conectando con Webpay…</h1>
+      <p>Estamos redirigiéndote al sitio seguro de Transbank para completar el pago. No cierres esta ventana.</p>
+      <form id="webpay" method="post" action="{{ url }}">
+        <input type="hidden" name="token_ws" value="{{ token }}">
+        <noscript><button type="submit" class="btn">Continuar a Webpay</button></noscript>
+      </form>
+    </div>
+  </div>
+</div>
+<script>document.getElementById("webpay").submit();</script>
+{% endblock %}

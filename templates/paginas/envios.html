@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+{% block title %}Política de envío · {{ site_nombre }}{% endblock %}
+{% block description %}Plazos, costos y cobertura de despacho de {{ site_nombre }}. Envío gratis sobre {{ envio_gratis_desde|clp }}.{% endblock %}
+
+{% block content %}
+<section class="pagina-hero">
+  <div class="container">
+    <div class="eyebrow">Despacho</div>
+    <h1>Política de envío</h1>
+    <p class="entradilla">
+      Despachamos a todo Chile con seguimiento. Revisa plazos, costos y qué hacer si tu pedido
+      demora más de lo esperado.
+    </p>
+  </div>
+</section>
+
+<div class="pagina-cuerpo">
+  <div class="container">
+    <div class="prosa">
+      <h2>Cobertura</h2>
+      <p>
+        Realizamos despachos a domicilio en todas las regiones de Chile continental. Para zonas
+        extremas o localidades alejadas, el plazo puede extenderse y te lo confirmaremos al momento
+        de coordinar la entrega.
+      </p>
+
+      <h2>Costos</h2>
+      <div class="destacado">
+        <p><strong>Envío gratis en compras sobre {{ envio_gratis_desde|clp }}.</strong> Bajo ese monto, el despacho tiene un costo fijo de {{ envio_costo|clp }}.</p>
+      </div>
+      <p>
+        El costo se calcula automáticamente en el carrito y se confirma antes de pagar. El retiro en
+        tienda no tiene costo.
+      </p>
+
+      <h2>Plazos de entrega</h2>
+      <table>
+        <thead><tr><th>Zona</th><th>Plazo estimado</th></tr></thead>
+        <tbody>
+          <tr><td>Región Metropolitana</td><td>2 a 3 días hábiles</td></tr>
+          <tr><td>Regiones (zona centro y sur)</td><td>3 a 5 días hábiles</td></tr>
+          <tr><td>Zonas extremas</td><td>5 a 8 días hábiles</td></tr>
+          <tr><td>Retiro en tienda</td><td>1 a 2 días hábiles desde la confirmación</td></tr>
+        </tbody>
+      </table>
+      <p class="nota-legal">
+        Los plazos se cuentan desde la confirmación del pago y en días hábiles. Feriados y
+        condiciones climáticas pueden afectar la entrega.
+      </p>
+
+      <h2>Retiro en tienda</h2>
+      <p>
+        Puedes retirar tu pedido en {{ site_direccion }}, en el horario {{ site_horario }}. Te
+        avisaremos cuando esté listo y deberás presentar tu número de pedido y cédula de identidad.
+        Si otra persona retira por ti, debe presentar una autorización simple y su cédula.
+      </p>
+
+      <h2>Seguimiento</h2>
+      <p>
+        Cuando tu pedido sea despachado, actualizaremos su estado a “Enviado” y, cuando el courier
+        lo permita, agregaremos un número de seguimiento en la página del pedido. También puedes
+        revisarlo en <a href="{% url 'mis_pedidos' %}">Mis pedidos</a>.
+      </p>
+
+      <h2>Problemas con la entrega</h2>
+      <ul>
+        <li><strong>Dirección incompleta o errónea:</strong> contáctanos lo antes posible. Si el pedido no ha salido, corregimos la dirección; si ya fue despachado, puede requerir un nuevo envío.</li>
+        <li><strong>Pedido no recibido en el plazo:</strong> escríbenos con tu número de pedido y revisaremos el estado con el courier.</li>
+        <li><strong>Producto dañado:</strong> no lo uses y contáctanos dentro de 48 horas con fotografías del embalaje y del producto.</li>
+        <li><strong>Ausente en el domicilio:</strong> el courier puede reintentar la entrega o dejar el pedido en una sucursal. Revisa el aviso de entrega.</li>
+      </ul>
+
+      <h2>Embalaje</h2>
+      <p>
+        Preparamos cada pedido con protección adecuada. Si el embalaje llega visiblemente dañado,
+        déjalo registrado en la guía del courier y fotografíalo antes de abrirlo.
+      </p>
+
+      <div class="destacado">
+        <p><strong>¿Necesitas ayuda con tu envío?</strong> Escríbenos a
+        <a href="mailto:{{ site_email }}">{{ site_email }}</a> o al
+        <a href="tel:{{ site_telefono }}">{{ site_telefono }}</a> indicando tu número de pedido.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

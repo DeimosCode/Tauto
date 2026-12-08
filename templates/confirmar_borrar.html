@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Eliminar producto · {{ site_nombre }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth-fondo">
+    <div class="auth-card" style="text-align:center">
+      <div style="display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--red-soft);margin:0 auto 16px">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="var(--red)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>
+      </div>
+      <h1 style="font-size:1.35rem">¿Eliminar “{{ p.nombre }}”?</h1>
+      <p>Esta acción no se puede deshacer. También se eliminarán sus imágenes.</p>
+      <form method="post" style="margin-top:20px">
+        {% csrf_token %}
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-rojo" type="submit">Sí, eliminar</button>
+          <a class="btn btn-sec" href="{% url 'detalle' p.pk %}">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

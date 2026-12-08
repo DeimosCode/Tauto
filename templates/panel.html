@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load static tienda_extras %}
+{% block title %}Panel interno · {{ site_nombre }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="migas" aria-label="Migas de pan">
+    <a href="{% url 'lista' %}">Inicio</a>
+    <span class="sep">/</span>
+    <span>Panel interno</span>
+  </nav>
+
+  <div class="pedidos-cabecera">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <span class="role role-{{ rol_clase }}">{{ rol_etiqueta }}</span>
+      </div>
+      <h1>Hola, {{ user.first_name|default:user.username }}</h1>
+      <p>
+        {% if rol_actual == "superusuario" %}
+          Tienes acceso total como superusuario: productos, stock, pedidos, usuarios y admin de Django.
+        {% elif puede_administrar %}
+          Puedes administrar productos, stock, pedidos, usuarios y restaurar datos de contacto.
+        {% else %}
+          Puedes publicar productos, actualizar stock y crear o gestionar pedidos. Al actualizar un pedido quedarás como responsable.
+        {% endif %}
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      {% if puede_gestionar_pedidos %}<a class="btn" href="{% url 'pedido_crear' %}">+ Nueva orden</a>{% endif %}
+      {% if user.is_superuser %}
+        <a class="btn btn-sec" href="{% url 'admin:index' %}">Abrir admin de Django</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel-grid">
+    {% if puede_publicar %}
+    <div class="panel-card">
+      <span class="icono">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+      <span class="n">{{ productos_total }}</span>
+      <h2>Productos publicados</h2>
+      <p>Gestiona el catálogo, el stock y la visibilidad de cada producto. Cada ficha admite hasta 5 imágenes.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto">
+        <a class="btn btn-sm" href="{% url 'gestion_productos' %}">Gestionar productos</a>
+        <a class="btn btn-sec btn-sm" href="{% url 'producto_crear' %}">Publicar</a>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if puede_gestionar_pedidos %}
+    <div class="panel-card {% if pedidos_por_preparar %}urgente{% endif %}">
+      <span class="icono">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4z"/><path d="M8 6V4h8v2M4 11h16M9 15h6"/></svg>
+      </span>
+      <span class="n">{{ pedidos_por_preparar }}</span>
+      <h2>Pedidos por preparar</h2>
+      <p>Pedidos pagados o en preparación que esperan tu gestión.</p>
+      <a class="btn btn-sm" href="{% url 'gestion_pedidos' %}?estado=pagado">Gestionar pedidos</a>
+    </div>
+
+    <div class="panel-card">
+      <span class="icono">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>
+      </span>
+      <span class="n">{{ pedidos_listos }}</span>
+      <h2>Listos para retirar o despachar</h2>
+      <p>Órdenes que ya avisaste como listas. Puedes marcarlas como enviadas o entregadas.</p>
+      <a class="btn btn-sm" href="{% url 'gestion_pedidos' %}?estado=listo">Ver listos</a>
+    </div>
+
+    <div class="panel-card">
+      <span class="icono">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M17 8h5M19.5 5.5v5"/></svg>
+      </span>
+      <span class="n">{{ mis_pedidos_responsable }}</span>
+      <h2>Asignados a ti</h2>
+      <p>Pedidos activos donde quedaste registrado como responsable interno.</p>
+      <a class="btn btn-sm" href="{% url 'gestion_pedidos' %}?responsable=mi">Ver mis pedidos</a>
+    </div>
+    {% endif %}
+
+    {% if puede_administrar %}
+    <div class="panel-card">
+      <span class="icono">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M17 8h5M19.5 5.5v5"/></svg>
+      </span>
+      <span class="n">{{ usuarios_total }}</span>
+      <h2>Usuarios</h2>
+      <p>{{ usuarios_internos }} cuenta{{ usuarios_internos|pluralize }} interna{{ usuarios_internos|pluralize }} y {{ usuarios_inactivos }} inactiva{{ usuarios_inactivos|pluralize }}. Revisa roles y restaura datos.</p>
+      <a class="btn btn-sm" href="{% url 'gestion_usuarios' %}">Revisar usuarios</a>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if puede_gestionar_pedidos and pedidos_recientes %}
+  <section class="seccion">
+    <div class="seccion-cabecera">
+      <div>
+        <h2>Últimos pedidos</h2>
+        <p>Los movimientos más recientes de la tienda.</p>
+      </div>
+      <a class="enlace-flecha" href="{% url 'gestion_pedidos' %}">Ver todos
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="responsive-tabla">
+      <table class="tabla-pedidos">
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th>Responsable</th><th>Total</th><th>Fecha</th><th></th></tr></thead>
+        <tbody>
+          {% for p in pedidos_recientes %}
+          <tr>
+            <td><strong>#{{ p.pk }}</strong></td>
+            <td><div class="cliente"><strong>{{ p.nombre_contacto|default:p.usuario.username }}</strong><span>{{ p.email_contacto|default:p.usuario.email }}</span></div></td>
+            <td><span class="pill {{ p.estado }}">{{ p.get_estado_display }}</span></td>
+            <td>{% if p.responsable %}{{ p.responsable.get_full_name|default:p.responsable.username }}{% else %}<span class="dato-tabla">Sin asignar</span>{% endif %}</td>
+            <td><strong>{{ p.total|clp }}</strong></td>
+            <td>{{ p.creado|date:"d/m/Y" }}</td>
+            <td><a class="btn btn-sec btn-sm" href="{% url 'pedido_detalle' p.pk %}">Ver</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if productos_recientes %}
+  <section class="seccion">
+    <div class="seccion-cabecera">
+      <div>
+        <h2>Productos recientes</h2>
+        <p>Últimas publicaciones del catálogo.</p>
+      </div>
+      <a class="enlace-flecha" href="{% url 'lista' %}">Ver catálogo
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="panel">
+      <div class="lista-simple" style="padding:4px 20px">
+        {% for p in productos_recientes %}
+        <div class="fila">
+          <strong>{{ p.nombre }} <span class="meta">· {{ p.marca }} · PN {{ p.pn }}</span></strong>
+          <div class="derecha">
+            <span class="meta">{{ p.precio|clp }}</span>
+            {% if puede_publicar %}<a class="btn btn-sec btn-sm" style="margin-left:10px" href="{% url 'producto_editar' p.pk %}">Editar</a>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

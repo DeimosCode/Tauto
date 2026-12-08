@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load static tienda_extras %}
+{% block title %}Finalizar compra · {{ site_nombre }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="migas" aria-label="Migas de pan">
+    <a href="{% url 'lista' %}">Inicio</a>
+    <span class="sep">/</span>
+    <a href="{% url 'carrito' %}">Carrito</a>
+    <span class="sep">/</span>
+    <span>Datos de entrega</span>
+  </nav>
+
+  <div class="pedidos-cabecera">
+    <div>
+      <h1>Finalizar compra</h1>
+      <p>Completa tus datos y elige cómo quieres recibir el pedido.</p>
+    </div>
+  </div>
+
+  <div class="pasos-checkout" aria-label="Pasos de la compra">
+    <span class="paso hecho"><span class="num">✓</span> Carrito</span>
+    <span class="linea"></span>
+    <span class="paso activo"><span class="num">2</span> Datos y entrega</span>
+    <span class="linea"></span>
+    <span class="paso"><span class="num">3</span> Pago con Webpay</span>
+  </div>
+
+  <form method="post" class="checkout-layout" novalidate>
+    {% csrf_token %}
+    <div>
+      {% if form.non_field_errors %}
+        <div class="errores-form">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+      {% endif %}
+
+      <div class="panel">
+        <div class="form-seccion">
+          <h2><span class="num">1</span> Datos de contacto</h2>
+          <div class="fila-campos">
+            <div class="campo">
+              <label for="{{ form.nombre_contacto.id_for_label }}">{{ form.nombre_contacto.label }}</label>
+              {{ form.nombre_contacto }}
+              {% for e in form.nombre_contacto.errors %}<span class="error">{{ e }}</span>{% endfor %}
+            </div>
+            <div class="campo">
+              <label for="{{ form.telefono.id_for_label }}">{{ form.telefono.label }}</label>
+              {{ form.telefono }}
+              {% for e in form.telefono.errors %}<span class="error">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+          <div class="campo" style="margin-bottom:0">
+            <label for="{{ form.email_contacto.id_for_label }}">{{ form.email_contacto.label }}</label>
+            {{ form.email_contacto }}
+            <small class="ayuda">Aquí enviaremos la confirmación y el estado del pedido.</small>
+            {% for e in form.email_contacto.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+        </div>
+
+        <div class="form-seccion">
+          <h2><span class="num">2</span> Forma de entrega</h2>
+          <div class="campo metodos">
+            {{ form.metodo_entrega }}
+            {% for e in form.metodo_entrega.errors %}<span class="error">{{ e }}</span>{% endfor %}
+            <small class="ayuda">Despacho a domicilio en 2 a 5 días hábiles · Retiro en tienda sin costo.</small>
+          </div>
+
+          <div data-campos-despacho>
+            <div class="fila-campos">
+              <div class="campo">
+                <label for="{{ form.region.id_for_label }}">{{ form.region.label }}</label>
+                {{ form.region }}
+                {% for e in form.region.errors %}<span class="error">{{ e }}</span>{% endfor %}
+              </div>
+              <div class="campo">
+                <label for="{{ form.comuna.id_for_label }}">{{ form.comuna.label }}</label>
+                {{ form.comuna }}
+                {% for e in form.comuna.errors %}<span class="error">{{ e }}</span>{% endfor %}
+              </div>
+            </div>
+            <div class="campo">
+              <label for="{{ form.direccion.id_for_label }}">{{ form.direccion.label }}</label>
+              {{ form.direccion }}
+              {% for e in form.direccion.errors %}<span class="error">{{ e }}</span>{% endfor %}
+            </div>
+            <div class="campo" style="margin-bottom:0">
+              <label for="{{ form.referencia.id_for_label }}">{{ form.referencia.label }}</label>
+              {{ form.referencia }}
+              <small class="ayuda">Ayuda al repartidor a llegar más rápido.</small>
+              {% for e in form.referencia.errors %}<span class="error">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-seccion">
+          <h2><span class="num">3</span> Nota del pedido</h2>
+          <div class="campo" style="margin-bottom:0">
+            <label for="{{ form.nota_cliente.id_for_label }}">{{ form.nota_cliente.label }}</label>
+            {{ form.nota_cliente }}
+            {% for e in form.nota_cliente.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="acciones-pedido">
+        <a class="btn btn-sec" href="{% url 'carrito' %}">← Volver al carrito</a>
+      </div>
+    </div>
+
+    <aside class="checkout-resumen">
+      <div class="panel">
+        <div class="panel-cabecera"><h2>Resumen</h2><a href="{% url 'carrito' %}" class="ayuda">Editar</a></div>
+        <div class="panel-cuerpo" data-checkout-resumen
+             data-subtotal="{{ subtotal }}" data-envio="{{ envio_estimado }}"
+             data-gratis-desde="{{ envio_gratis_desde }}">
+          {% for i in items %}
+          <div class="mini-item">
+            {% if i.producto.imagen %}
+              <img src="{{ i.producto.imagen.url }}" alt="{{ i.producto.nombre }}" width="52" height="52">
+            {% else %}
+              <img src="{% static 'img/placeholder.svg' %}" alt="Sin imagen" width="52" height="52">
+            {% endif %}
+            <div class="info">
+              <strong>{{ i.producto.nombre }}</strong>
+              <span>{{ i.producto.marca }} · {{ i.cantidad }} × {{ i.producto.precio|clp }}</span>
+            </div>
+            <span class="monto">{{ i.subtotal|clp }}</span>
+          </div>
+          {% endfor %}
+
+          <div class="resumen-fila" style="margin-top:12px"><span>Subtotal</span><strong>{{ subtotal|clp }}</strong></div>
+          <div class="resumen-fila"><span>Envío</span><strong data-linea-envio>{% if envio_estimado %}{{ envio_estimado|clp }}{% else %}Gratis{% endif %}</strong></div>
+          <div class="resumen-fila total"><span>Total a pagar</span><strong data-linea-total>{{ subtotal|add:envio_estimado|clp }}</strong></div>
+
+          <div class="campo" style="margin:14px 0 0">
+            <label class="check" for="{{ form.acepto.id_for_label }}">
+              {{ form.acepto }}
+              <span>Acepto los <a href="{% url 'terminos' %}" target="_blank" rel="noopener">términos y condiciones</a> y la <a href="{% url 'envios' %}" target="_blank" rel="noopener">política de envío</a>.</span>
+            </label>
+            {% for e in form.acepto.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+
+          <div class="acciones">
+            <button type="submit" class="btn btn-grande btn-bloque">
+              Ir a pagar con Webpay
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div class="pago-seguro">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Serás redirigido a Webpay Plus para pagar de forma segura.
+          </div>
+        </div>
+      </div>
+    </aside>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+{% block title %}Mis pedidos · {{ site_nombre }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="migas" aria-label="Migas de pan">
+    <a href="{% url 'lista' %}">Inicio</a>
+    <span class="sep">/</span>
+    <span>Mis pedidos</span>
+  </nav>
+
+  <div class="pedidos-cabecera">
+    <div>
+      <h1>Mis pedidos</h1>
+      <p>Revisa el estado de tus compras, la dirección de entrega y el detalle de cada pedido.</p>
+    </div>
+    <a class="btn btn-sec" href="{% url 'perfil' %}">Mi cuenta</a>
+  </div>
+
+  {% if total_pedidos %}
+  <nav class="tabs" aria-label="Filtrar pedidos por estado">
+    {% for t in tabs %}
+      <a href="?{% if t.valor %}estado={{ t.valor }}{% endif %}"
+         class="{% if estado == t.valor %}activo{% endif %}">
+        {{ t.label }} <span class="n">{{ t.n }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  {% if pedidos %}
+    {% for p in pedidos %}
+    <div class="pedido-card">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <a class="codigo" href="{% url 'pedido_detalle' p.pk %}">Pedido #{{ p.pk }}</a>
+          <span class="pill {{ p.estado }}">{{ p.get_estado_display }}</span>
+        </div>
+        <div class="fecha">{{ p.creado|date:"d/m/Y H:i" }} · {{ p.get_metodo_entrega_display }}</div>
+        <div class="items-resumen">
+          {{ p.cantidad_items }} producto{{ p.cantidad_items|pluralize }}:
+          {% for i in p.items.all|slice:":2" %}{{ i.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if p.cantidad_items > 2 %} y más{% endif %}
+        </div>
+        {% if p.estado == "listo" %}
+          <div class="aviso-listo" style="margin-top:8px">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>
+            {% if p.metodo_entrega == "retiro" %}Listo para retirar en tienda{% else %}Listo para despacho{% endif %}
+          </div>
+        {% endif %}
+      </div>
+      <div class="derecha">
+        <div class="monto">{{ p.total|clp }}<span>Total</span></div>
+        <a class="btn btn-sec btn-sm" href="{% url 'pedido_detalle' p.pk %}">Ver detalle</a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="vacio">
+      <span class="vacio-icono">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4z"/><path d="M8 6V4h8v2M4 11h16"/></svg>
+      </span>
+      <h2>No hay pedidos en este estado</h2>
+      <p>Prueba con otro filtro para ver tus compras.</p>
+      <a class="btn" href="{% url 'mis_pedidos' %}">Ver todos los pedidos</a>
+    </div>
+  {% endif %}
+  {% else %}
+  <div class="vacio">
+    <span class="vacio-icono">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.2l2.5 12.1a1.2 1.2 0 0 0 1.2 1h8.6a1.2 1.2 0 0 0 1.2-.9L20.5 8H6.1"/><circle cx="9.5" cy="20.2" r="1.4"/><circle cx="17.5" cy="20.2" r="1.4"/></svg>
+    </span>
+    <h2>Aún no tienes pedidos</h2>
+    <p>Cuando compres, aquí podrás seguir el estado de tu pedido y ver su detalle.</p>
+    <a class="btn btn-grande" href="{% url 'lista' %}">Explorar el catálogo</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

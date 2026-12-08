@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+{% block title %}Usuarios y roles · {{ site_nombre }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="migas" aria-label="Migas de pan">
+    <a href="{% url 'panel' %}">Panel interno</a>
+    <span class="sep">/</span>
+    <span>Usuarios</span>
+  </nav>
+
+  <div class="pedidos-cabecera">
+    <div>
+      <h1>Usuarios y roles</h1>
+      <p>Revisa cuentas, asigna roles internos y restaura datos de contacto o direcciones.</p>
+    </div>
+    <a class="btn btn-sec" href="{% url 'gestion_pedidos' %}">Ver pedidos</a>
+  </div>
+
+  <div class="gestion-stats">
+    <a class="stat" href="{% url 'gestion_usuarios' %}">
+      <div class="n">{{ total_usuarios }}</div>
+      <div class="l">Usuarios totales</div>
+    </a>
+    <a class="stat" href="{% url 'gestion_usuarios' %}">
+      <div class="n">{{ total_internos }}</div>
+      <div class="l">Cuentas internas</div>
+    </a>
+    <a class="stat" href="{% url 'gestion_usuarios' %}?rol=cliente">
+      <div class="n">{{ total_clientes }}</div>
+      <div class="l">Clientes</div>
+    </a>
+    <a class="stat {% if total_inactivos %}alerta{% endif %}" href="{% url 'gestion_usuarios' %}?estado=inactivos">
+      <div class="n">{{ total_inactivos }}</div>
+      <div class="l">Cuentas inactivas</div>
+    </a>
+  </div>
+
+  <div class="gestion-barra">
+    <form method="get">
+      <input type="search" name="q" value="{{ q }}" placeholder="Buscar por usuario, nombre o correo…">
+      <select name="rol" aria-label="Filtrar por rol">
+        <option value="">Todos los roles</option>
+        {% for valor, etiqueta in roles %}
+          <option value="{{ valor }}" {% if rol == valor %}selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+      </select>
+      <select name="estado" aria-label="Filtrar por estado">
+        <option value="">Activos e inactivos</option>
+        <option value="activos" {% if estado == "activos" %}selected{% endif %}>Solo activos</option>
+        <option value="inactivos" {% if estado == "inactivos" %}selected{% endif %}>Solo inactivos</option>
+      </select>
+      <button class="btn" type="submit">Filtrar</button>
+      {% if q or rol or estado %}<a class="btn btn-sec" href="{% url 'gestion_usuarios' %}">Limpiar</a>{% endif %}
+    </form>
+  </div>
+
+  {% if page.object_list %}
+  <div class="responsive-tabla">
+    <table class="tabla-pedidos">
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Rol</th>
+          <th>Registro</th>
+          <th>Pedidos</th>
+          <th>Comprado</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in page %}
+        <tr>
+          <td>
+            <div class="cliente">
+              <strong>{{ u.get_full_name|default:u.username }}</strong>
+              <span>{{ u.username }} · {{ u.email|default:"Sin correo" }}</span>
+            </div>
+          </td>
+          <td>
+            {% if u.is_superuser %}
+              <span class="role role-administrador">Superusuario</span>
+            {% elif u.perfil %}
+              <span class="role role-{{ u.perfil.rol }}">{{ u.perfil.get_rol_display }}</span>
+            {% else %}
+              <span class="role role-cliente">Sin perfil</span>
+            {% endif %}
+          </td>
+          <td>{{ u.date_joined|date:"d/m/Y" }}</td>
+          <td>{{ u.n_pedidos }}</td>
+          <td>{% if u.total_comprado %}{{ u.total_comprado|clp }}{% else %}<span class="dato-tabla">—</span>{% endif %}</td>
+          <td>
+            {% if u.is_active %}
+              <span class="pill listo">Activa</span>
+            {% else %}
+              <span class="pill rechazado">Inactiva</span>
+            {% endif %}
+          </td>
+          <td><a class="btn btn-sec btn-sm" href="{% url 'gestion_usuario' u.pk %}">Revisar</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.has_other_pages %}
+  <nav class="paginacion" aria-label="Paginación">
+    {% if page.has_previous %}<a href="?{% querystring page=page.previous_page_number %}">← Anterior</a>{% endif %}
+    {% for n in page.paginator.page_range %}
+      {% if n == page.number %}<span class="actual">{{ n }}</span>
+      {% elif n >= page.number|add:"-2" and n <= page.number|add:"2" %}<a href="?{% querystring page=n %}">{{ n }}</a>{% endif %}
+    {% endfor %}
+    {% if page.has_next %}<a href="?{% querystring page=page.next_page_number %}">Siguiente →</a>{% endif %}
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="vacio">
+    <span class="vacio-icono">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/></svg>
+    </span>
+    <h2>No hay usuarios con esos filtros</h2>
+    <p>Prueba con otra búsqueda o limpia los filtros para ver todas las cuentas.</p>
+    <a class="btn" href="{% url 'gestion_usuarios' %}">Ver todos los usuarios</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

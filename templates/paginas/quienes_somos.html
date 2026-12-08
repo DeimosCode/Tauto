@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+{% block title %}Quiénes somos · {{ site_nombre }}{% endblock %}
+{% block description %}Conoce {{ site_nombre }}: repuestos seleccionados, asesoría real y despacho a todo Chile.{% endblock %}
+
+{% block content %}
+<section class="pagina-hero">
+  <div class="container">
+    <div class="eyebrow">Nuestra historia</div>
+    <h1>Repuestos con criterio, atención de verdad.</h1>
+    <p class="entradilla">
+      Somos un equipo de amantes de los autos que se cansó de comprar piezas a ciegas.
+      En {{ site_nombre }} seleccionamos cada producto, verificamos compatibilidades y te
+      acompañamos antes y después de la compra.
+    </p>
+  </div>
+</section>
+
+<div class="pagina-cuerpo">
+  <div class="container">
+    <div class="prosa">
+      <h2>Por qué existimos</h2>
+      <p>
+        Encontrar el repuesto correcto no debería ser un dolor de cabeza. Sabemos lo frustrante que es
+        recibir una pieza que no calza, esperar semanas por un envío o no tener a quién preguntarle.
+        Por eso construimos una tienda simple: catálogo claro, números de parte visibles y respuestas
+        concretas.
+      </p>
+      <p>
+        Trabajamos con marcas y proveedores que conocemos. Cada pedido se revisa antes de salir y, si
+        algo no calza con tu vehículo, te lo decimos antes de que compres.
+      </p>
+
+      <h2>Lo que puedes esperar de nosotros</h2>
+      <div class="pasos-compra" style="margin:18px 0 26px">
+        <div class="paso-compra">
+          <div class="num">1</div>
+          <h3>Selección real</h3>
+          <p>Probamos y revisamos los productos que vendemos. Si no lo recomendaríamos, no está en el catálogo.</p>
+        </div>
+        <div class="paso-compra">
+          <div class="num">2</div>
+          <h3>Asesoría honesta</h3>
+          <p>Te ayudamos a confirmar compatibilidad por marca, modelo, año y número de parte.</p>
+        </div>
+        <div class="paso-compra">
+          <div class="num">3</div>
+          <h3>Despacho cuidado</h3>
+          <p>Embalaje firme y seguimiento. Envío gratis sobre {{ envio_gratis_desde|clp }}.</p>
+        </div>
+      </div>
+
+      <h2>Nuestro compromiso</h2>
+      <p>
+        Queremos que vuelvas porque la experiencia fue buena, no porque no tuviste otra opción.
+        Si algo falla, escríbenos a <a href="mailto:{{ site_email }}">{{ site_email }}</a> o
+        llámanos al <a href="tel:{{ site_telefono }}">{{ site_telefono }}</a>. Respondemos en
+        horario de atención: {{ site_horario }}.
+      </p>
+
+      <div class="destacado">
+        <p><strong>Visítanos:</strong> {{ site_direccion }}. También puedes retirar tus compras en tienda sin costo.</p>
+      </div>
+    </div>
+
+    <div class="cta-final">
+      <div>
+        <h2>¿Buscas una pieza específica?</h2>
+        <p>Cuéntanos qué necesitas y te ayudamos a encontrarla.</p>
+      </div>
+      <a class="btn btn-grande" href="{% url 'contacto' %}">Conversemos</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Ingresar · {{ site_nombre }}{% endblock %}
+
+{% block content %}
+<div class="container auth-fondo">
+  <div class="auth-card">
+    <a class="auth-logo" href="{% url 'lista' %}">
+      <img src="{% static 'img/logo.svg' %}" alt="{{ site_nombre }}" width="52" height="52">
+    </a>
+    <h1>Bienvenido de vuelta</h1>
+    <p>Ingresa para revisar tus pedidos, tu dirección y seguir comprando.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="campo">
+        <label for="{{ form.username.id_for_label }}">Nombre de usuario</label>
+        {{ form.username }}
+        {% for e in form.username.errors %}<span class="error">{{ e }}</span>{% endfor %}
+      </div>
+      <div class="campo">
+        <label for="{{ form.password.id_for_label }}">Contraseña</label>
+        {{ form.password }}
+        {% for e in form.password.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        {% if form.non_field_errors %}
+          <div class="errores-form" style="margin-top:10px">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+        {% endif %}
+      </div>
+      <p class="ayuda" style="text-align:right;margin:-6px 0 14px">
+        <a href="{% url 'password_reset' %}">¿Olvidaste tu contraseña?</a>
+      </p>
+      <button type="submit" class="btn btn-grande btn-bloque">Entrar</button>
+    </form>
+
+    <div class="pie">
+      ¿No tienes cuenta? <a href="{% url 'registro' %}">Crea una gratis</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

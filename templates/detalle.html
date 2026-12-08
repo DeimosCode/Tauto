@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% load static tienda_extras %}
+{% block title %}{{ p.nombre }} · {{ site_nombre }}{% endblock %}
+{% block description %}{{ p.descripcion_breve|default:p.nombre }}. Compra {{ p.nombre }} de {{ p.marca }} en {{ site_nombre }}.{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="migas" aria-label="Migas de pan">
+    <a href="{% url 'lista' %}">Inicio</a>
+    <span class="sep">/</span>
+    <a href="{% url 'lista' %}?categoria={{ p.categoria.pk }}">{{ p.categoria }}</a>
+    <span class="sep">/</span>
+    <span>{{ p.nombre }}</span>
+  </nav>
+
+  {% if not p.activo %}
+    <div class="flash warning">Este producto está oculto para los clientes.</div>
+  {% endif %}
+
+  <div class="detalle-grid">
+    <div class="galeria">
+      <div class="galeria-principal">
+        {% if p.galeria %}
+          <img id="imagen-principal" data-galeria-principal
+               src="{{ p.galeria.0.url }}" alt="{{ p.galeria.0.alt }}" width="900" height="900">
+        {% else %}
+          <img id="imagen-principal" data-galeria-principal
+               src="{% static 'img/placeholder.svg' %}" alt="Sin imagen disponible" width="900" height="900">
+        {% endif %}
+        {% if p.galeria|length > 1 %}<span class="zoom-pista">{{ p.galeria|length }} imágenes</span>{% endif %}
+      </div>
+      {% if p.galeria|length > 1 %}
+      <div class="galeria-thumbs" aria-label="Galería del producto">
+        {% for foto in p.galeria %}
+        <button type="button" class="{% if forloop.first %}activa{% endif %}" data-galeria-thumb
+                data-src="{{ foto.url }}" data-alt="{{ foto.alt }}" aria-label="Ver imagen {{ forloop.counter }}">
+          <img src="{{ foto.url }}" alt="{{ foto.alt }}" loading="lazy" width="140" height="140">
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="detalle-info">
+      <div class="marca-linea">
+        <span>{{ p.marca }}</span>
+        <span class="punto"></span>
+        <span>{{ p.categoria }}</span>
+      </div>
+      <h1>{{ p.nombre }}</h1>
+      <div class="detalle-meta">
+        <span>PN {{ p.pn }}</span>
+        <span class="punto"></span>
+        {% if p.n_resenas %}
+          <a href="#resenas" class="rating" style="gap:6px">
+            <span class="estrellas">
+              {% for i in p.rating|estrellas %}{% if i <= p.rating %}★{% else %}<span class="apagada">★</span>{% endif %}{% endfor %}
+            </span>
+            {{ p.rating|floatformat:1 }} · {{ p.n_resenas }} reseña{{ p.n_resenas|pluralize }}
+          </a>
+        {% else %}
+          <a href="#resenas" class="rating">Sé el primero en opinar</a>
+        {% endif %}
+      </div>
+
+      <div class="detalle-precio">
+        <span class="precio-grande">{{ p.precio|clp }}</span>
+        <span class="condicion">IVA incluido</span>
+      </div>
+
+      <div style="margin-top:-6px;margin-bottom:8px">
+        {% if not p.activo %}
+          <span class="agotado-txt">Producto inhabilitado</span>
+        {% elif p.stock > 0 %}
+          <span class="disponible">En stock: {{ p.stock }} unidad{{ p.stock|pluralize }}</span>
+        {% else %}
+          <span class="agotado-txt">Sin stock por el momento</span>
+        {% endif %}
+      </div>
+
+      {% if p.descripcion_breve %}
+        <p class="detalle-desc-corta">{{ p.descripcion_breve }}</p>
+      {% endif %}
+
+      <div class="compra-caja">
+        {% if p.activo and p.stock > 0 %}
+        <span class="disponible">Disponible para compra</span>
+        <form method="post" action="{% url 'carrito_agregar' p.pk %}" style="margin-top:14px">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'carrito' %}">
+          <div class="compra-fila">
+            <div class="cantidad" data-cantidad>
+              <button type="button" data-menos aria-label="Quitar una unidad">−</button>
+              <input type="number" name="cantidad" value="1" min="1" max="{{ p.stock }}" aria-label="Cantidad">
+              <button type="button" data-mas aria-label="Agregar una unidad">+</button>
+            </div>
+            <div class="btn-principal">
+              <button type="submit" class="btn btn-grande btn-bloque">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.2l2.5 12.1a1.2 1.2 0 0 0 1.2 1h8.6a1.2 1.2 0 0 0 1.2-.9L20.5 8H6.1"/><circle cx="9.5" cy="20.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="17.5" cy="20.2" r="1.4" fill="currentColor" stroke="none"/></svg>
+                Agregar al carrito
+              </button>
+            </div>
+          </div>
+          <div class="despues">
+            <button type="submit" class="btn btn-sec" name="ir_a" value="checkout">Comprar ahora</button>
+            <a class="btn btn-ghost" href="{% url 'carrito' %}">Ver carrito</a>
+          </div>
+        </form>
+        {% else %}
+        <span class="agotado-txt">{% if p.activo %}Sin stock por el momento{% else %}Producto inhabilitado{% endif %}</span>
+        <p class="ayuda" style="margin-top:8px">Escríbenos y te avisamos cuando vuelva a estar disponible.</p>
+        <a class="btn btn-sec" style="margin-top:12px" href="{% url 'contacto' %}">Consultar disponibilidad</a>
+        {% endif %}
+
+        <ul class="beneficios-producto">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>
+            <div><strong>Despacho a todo Chile</strong><span>Gratis en compras sobre {{ envio_gratis_desde|clp }}</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+            <div><strong>Pago seguro con Webpay</strong><span>Tarjetas de crédito, débito y Redcompra</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            <div><strong>Cambios sin complicaciones</strong><span>30 días para cambios y devoluciones</span></div>
+          </li>
+        </ul>
+      </div>
+
+      {% if puede_publicar or puede_gestionar_pedidos %}
+      <div class="acciones-pedido">
+        {% if puede_publicar %}<a class="btn btn-sec btn-sm" href="{% url 'producto_editar' p.pk %}">Editar producto</a>{% endif %}
+        {% if puede_administrar %}
+          <form method="post" action="{% url 'producto_estado' p.pk %}" style="margin:0">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit" class="btn btn-sec btn-sm">{% if p.activo %}Inhabilitar producto{% else %}Habilitar producto{% endif %}</button>
+          </form>
+        {% endif %}
+        {% if puede_eliminar_productos %}<a class="btn btn-rojo btn-sm" href="{% url 'producto_borrar' p.pk %}">Eliminar</a>{% endif %}
+        {% if puede_gestionar_pedidos %}<a class="btn btn-ghost btn-sm" href="{% url 'gestion_pedidos' %}">Ver pedidos</a>{% endif %}
+        {% if user.is_superuser %}<a class="btn btn-ghost btn-sm" href="{% url 'admin:index' %}">Admin Django</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="acordeon detalle-acordeon">
+    <details open>
+      <summary>Descripción</summary>
+      <div class="acordeon-cuerpo">
+        {% if p.descripcion %}
+          {{ p.descripcion|linebreaks }}
+        {% else %}
+          <p>Consúltanos por más detalles de este producto.</p>
+        {% endif %}
+      </div>
+    </details>
+    {% if p.lista_especificaciones %}
+    <details>
+      <summary>Especificaciones</summary>
+      <div class="acordeon-cuerpo">
+        <ul>
+          {% for item in p.lista_especificaciones %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+      </div>
+    </details>
+    {% endif %}
+    <details>
+      <summary>Envío y devoluciones</summary>
+      <div class="acordeon-cuerpo">
+        <p>Despachamos a todo Chile en 2 a 5 días hábiles. También puedes retirar gratis en {{ site_direccion }}.</p>
+        <p>Si el producto no es lo que esperabas, tienes 30 días para solicitar cambio o devolución. Revisa las <a href="{% url 'devoluciones' %}">condiciones completas</a>.</p>
+      </div>
+    </details>
+  </div>
+
+  <section class="seccion" id="resenas">
+    <div class="seccion-cabecera">
+      <div>
+        <h2>Reseñas del producto</h2>
+        <p>Opiniones de clientes que ya compraron {{ p.nombre }}.</p>
+      </div>
+    </div>
+
+    <div class="resenas-cabecera">
+      {% if p.n_resenas %}
+        <div class="resenas-puntaje">
+          <span class="nota">{{ p.rating|floatformat:1 }}</span>
+          <div>
+            <div class="estrellas">
+              {% for i in p.rating|estrellas %}{% if i <= p.rating %}★{% else %}<span class="apagada">★</span>{% endif %}{% endfor %}
+            </div>
+            <span class="ayuda">{{ p.n_resenas }} reseña{{ p.n_resenas|pluralize }} verificada{{ p.n_resenas|pluralize }}</span>
+          </div>
+        </div>
+      {% else %}
+        <p class="ayuda">Todavía no hay reseñas de este producto.</p>
+      {% endif %}
+    </div>
+
+    {% if p.resenas_visibles %}
+      <div class="resenas-lista">
+        {% for r in p.resenas_visibles %}
+        <div class="resena">
+          <div class="resena-cabecera">
+            <span class="resena-autor">
+              <span class="avatar">{{ r.usuario.username|first }}</span>
+              {{ r.usuario.get_full_name|default:r.usuario.username }}
+            </span>
+            <span class="resena-fecha">{{ r.creado|date:"d/m/Y" }}</span>
+          </div>
+          <div class="estrellas">
+            {% for i in r.calificacion|estrellas %}{% if i <= r.calificacion %}★{% else %}<span class="apagada">★</span>{% endif %}{% endfor %}
+          </div>
+          <p>{{ r.comentario }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+      <form class="resena-form" method="post" action="{% url 'resena_crear' p.pk %}">
+        {% csrf_token %}
+        <h3>{% if mi_resena %}Edita tu reseña{% else %}Deja tu reseña{% endif %}</h3>
+        <div class="campo">
+          <label for="{{ form_resena.calificacion.id_for_label }}">Calificación</label>
+          {{ form_resena.calificacion }}
+        </div>
+        <div class="campo">
+          <label for="{{ form_resena.comentario.id_for_label }}">Comentario</label>
+          {{ form_resena.comentario }}
+          <small class="ayuda">Cuéntanos sobre la calidad, el despacho o la compatibilidad. Mínimo 10 caracteres.</small>
+        </div>
+        <button type="submit" class="btn">{% if mi_resena %}Actualizar reseña{% else %}Publicar reseña{% endif %}</button>
+      </form>
+    {% else %}
+      <div class="resena-form">
+        <h3>¿Compraste este producto?</h3>
+        <p class="ayuda" style="margin-bottom:14px">Ingresa a tu cuenta para dejar tu opinión y ayudar a otros conductores.</p>
+        <a class="btn" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Ingresar y reseñar</a>
+      </div>
+    {% endif %}
+  </section>
+
+  {% if relacionados %}
+  <section class="seccion-relacionados">
+    <div class="seccion-cabecera">
+      <div>
+        <h2>También te puede servir</h2>
+        <p>Productos de la misma categoría.</p>
+      </div>
+      <a class="enlace-flecha" href="{% url 'lista' %}?categoria={{ p.categoria.pk }}">Ver categoría
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="productos-grid">
+      {% for p in relacionados %}
+        {% include "includes/producto_card.html" with p=p %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+{% block title %}Cambios y devoluciones · {{ site_nombre }}{% endblock %}
+{% block description %}Conoce cómo solicitar cambios, devoluciones y garantía en {{ site_nombre }}.{% endblock %}
+
+{% block content %}
+<section class="pagina-hero">
+  <div class="container">
+    <div class="eyebrow">Postventa</div>
+    <h1>Cambios y devoluciones</h1>
+    <p class="entradilla">
+      Queremos que compres con tranquilidad. Si el producto no es lo que esperabas, tienes 30 días
+      para solicitar un cambio y 10 días para ejercer tu derecho a retracto.
+    </p>
+  </div>
+</section>
+
+<div class="pagina-cuerpo">
+  <div class="container">
+    <div class="prosa">
+      <h2>Cambios dentro de 30 días</h2>
+      <p>
+        Puedes solicitar el cambio de un producto dentro de 30 días corridos desde su recepción,
+        siempre que esté sin uso, en su embalaje original y con todos sus accesorios. Si el cambio es
+        por un producto de igual valor, no tiene costo. Si eliges uno de mayor valor, pagas la
+        diferencia; si es de menor valor, te devolvemos la diferencia.
+      </p>
+
+      <h2>Derecho a retracto</h2>
+      <p>
+        De acuerdo con la Ley N.º 19.496, tienes 10 días corridos desde la recepción del producto para
+        ejercer el derecho a retracto, sin necesidad de expresar motivo. En ese caso devolvemos el
+        monto pagado, excluyendo el costo de despacho cuando corresponda.
+      </p>
+      <div class="destacado">
+        <p>Para ejercer el retracto, escríbenos a <a href="mailto:{{ site_email }}">{{ site_email }}</a> dentro de los 10 días, indicando tu número de pedido.</p>
+      </div>
+
+      <h2>Cómo solicitar un cambio o devolución</h2>
+      <ol>
+        <li>Escríbenos a <a href="mailto:{{ site_email }}">{{ site_email }}</a> o al <a href="tel:{{ site_telefono }}">{{ site_telefono }}</a> con tu número de pedido y el motivo.</li>
+        <li>Te responderemos con las instrucciones y, si corresponde, coordinaremos el retiro o la entrega en tienda.</li>
+        <li>Revisamos el producto al recibirlo. Si cumple las condiciones, procesamos el cambio o la devolución.</li>
+        <li>Los reembolsos se realizan por el mismo medio de pago utilizado, dentro de 10 días hábiles desde la aprobación.</li>
+      </ol>
+
+      <h2>Condiciones del producto</h2>
+      <ul>
+        <li>Sin señales de uso, instalación o montaje.</li>
+        <li>Con su embalaje, etiquetas y accesorios originales.</li>
+        <li>Acompañado de la boleta o comprobante de compra.</li>
+      </ul>
+      <p>
+        Por razones de seguridad e higiene, algunos productos instalados o con sellos abiertos pueden
+        no ser elegibles para cambio, salvo que presenten una falla cubierta por la garantía legal.
+      </p>
+
+      <h2>Garantía legal</h2>
+      <p>
+        Todos los productos cuentan con la garantía legal de la Ley N.º 19.496. Si el producto presenta
+        una falla de fábrica, puedes optar por la reparación, el cambio o la devolución del dinero,
+        según corresponda. La garantía no cubre daños por mal uso, instalación incorrecta, accidentes o
+        desgaste normal.
+      </p>
+
+      <h2>Productos dañados en el transporte</h2>
+      <p>
+        Si recibes un producto dañado, no lo instales. Contáctanos dentro de 48 horas con fotografías
+        del embalaje y del producto para gestionar el reemplazo sin costo.
+      </p>
+
+      <h2>Reembolsos</h2>
+      <p>
+        Los reembolsos se realizan por el mismo medio de pago. Si pagaste con tarjeta, el abono puede
+        tardar en reflejarse según los plazos de tu banco. En compras con retiro en tienda, también
+        puedes optar por una nota de crédito.
+      </p>
+
+      <h2>Exclusiones</h2>
+      <ul>
+        <li>Productos personalizados o pedidos especiales, salvo falla de fábrica.</li>
+        <li>Productos instalados o modificados por el cliente.</li>
+        <li>Daños por uso indebido, accidentes o mantenimiento inadecuado.</li>
+        <li>Falta de accesorios o embalaje original.</li>
+      </ul>
+
+      <div class="destacado">
+        <p><strong>¿Necesitas iniciar un cambio?</strong> Escríbenos a
+        <a href="mailto:{{ site_email }}">{{ site_email }}</a> o revisa tu pedido en
+        <a href="{% url 'mis_pedidos' %}">Mis pedidos</a>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load static tienda_extras %}
+{% block title %}Reseñas de clientes · {{ site_nombre }}{% endblock %}
+{% block description %}Opiniones reales de clientes sobre los repuestos y la atención de {{ site_nombre }}.{% endblock %}
+
+{% block content %}
+<section class="pagina-hero">
+  <div class="container">
+    <div class="eyebrow">Opiniones verificadas</div>
+    <h1>Lo que dicen nuestros clientes.</h1>
+    <p class="entradilla">
+      Cada reseña la escribe un cliente con cuenta en la tienda. También puedes opinar sobre tu
+      compra desde la página del producto.
+    </p>
+  </div>
+</section>
+
+<div class="pagina-cuerpo">
+  <div class="container">
+    {% if total_resenas %}
+      <div class="resenas-resumen">
+        <div class="nota-grande">
+          <div class="n">{{ promedio|floatformat:1 }}</div>
+          <div class="estrellas" style="font-size:1.1rem">
+            {% for i in promedio|estrellas %}{% if i <= promedio %}★{% else %}<span class="apagada">★</span>{% endif %}{% endfor %}
+          </div>
+          <div class="total">{{ total_resenas }} reseña{{ total_resenas|pluralize }} de clientes</div>
+        </div>
+        <div class="barras">
+          {% for b in barras %}
+          <div class="barra-fila">
+            <span>{{ b.n }} ★</span>
+            <div class="barra"><span style="width:{{ b.pct }}%"></span></div>
+            <span>{{ b.cantidad }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="resenas-grid">
+        {% for r in page %}
+        <article class="resena-card">
+          <div class="resena-cabecera" style="margin-bottom:0">
+            <span class="resena-autor">
+              <span class="avatar">{{ r.usuario.username|first }}</span>
+              {{ r.usuario.get_full_name|default:r.usuario.username }}
+            </span>
+            <span class="resena-fecha">{{ r.creado|date:"d/m/Y" }}</span>
+          </div>
+          <div class="estrellas">
+            {% for i in r.calificacion|estrellas %}{% if i <= r.calificacion %}★{% else %}<span class="apagada">★</span>{% endif %}{% endfor %}
+          </div>
+          <p style="font-size:.9rem;color:var(--ink-2);line-height:1.65">{{ r.comentario }}</p>
+          <a class="producto-link" href="{% url 'detalle' r.producto.pk %}">
+            {% if r.producto.imagen %}
+              <img src="{{ r.producto.imagen.url }}" alt="{{ r.producto.nombre }}" width="40" height="40">
+            {% else %}
+              <img src="{% static 'img/placeholder.svg' %}" alt="Sin imagen" width="40" height="40">
+            {% endif %}
+            <span>
+              <strong>{{ r.producto.nombre }}</strong>
+              <span>{{ r.producto.marca }}</span>
+            </span>
+          </a>
+        </article>
+        {% endfor %}
+      </div>
+
+      {% if page.has_other_pages %}
+      <nav class="paginacion" aria-label="Paginación">
+        {% if page.has_previous %}<a href="?{% querystring page=page.previous_page_number %}">← Anterior</a>{% endif %}
+        {% for n in page.paginator.page_range %}
+          {% if n == page.number %}<span class="actual">{{ n }}</span>
+          {% elif n >= page.number|add:"-2" and n <= page.number|add:"2" %}<a href="?{% querystring page=n %}">{{ n }}</a>{% endif %}
+        {% endfor %}
+        {% if page.has_next %}<a href="?{% querystring page=page.next_page_number %}">Siguiente →</a>{% endif %}
+      </nav>
+      {% endif %}
+
+    {% else %}
+      <div class="vacio">
+        <span class="vacio-icono">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/></svg>
+        </span>
+        <h2>Aún no hay reseñas publicadas</h2>
+        <p>Compra un producto y cuéntanos cómo te fue. Tu opinión ayuda a otros conductores a elegir mejor.</p>
+        <a class="btn btn-grande" href="{% url 'lista' %}">Explorar productos</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

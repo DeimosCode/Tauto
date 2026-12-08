@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load static tienda_extras %}
+{% block title %}Pedido #{{ pedido.pk }} · {{ site_nombre }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="migas" aria-label="Migas de pan">
+    <a href="{% url 'lista' %}">Inicio</a>
+    <span class="sep">/</span>
+    {% if puede_gestionar_pedidos %}<a href="{% url 'gestion_pedidos' %}">Gestión de pedidos</a>{% else %}<a href="{% url 'mis_pedidos' %}">Mis pedidos</a>{% endif %}
+    <span class="sep">/</span>
+    <span>Pedido #{{ pedido.pk }}</span>
+  </nav>
+
+  <div class="pedido-cabecera">
+    <div>
+      <h1>Pedido #{{ pedido.pk }}</h1>
+      <p class="sub">Realizado el {{ pedido.creado|date:"d/m/Y" }} a las {{ pedido.creado|date:"H:i" }} · {{ pedido.cantidad_items }} producto{{ pedido.cantidad_items|pluralize }}</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="pill {{ pedido.estado }}">{{ pedido.get_estado_display }}</span>
+      {% if puede_gestionar_pedidos %}<a class="btn btn-sec btn-sm" href="{% url 'pedido_editar' pedido.pk %}">Editar orden</a>{% endif %}
+      <button class="btn btn-sec btn-sm" type="button" data-imprimir>Imprimir</button>
+    </div>
+  </div>
+
+  {% if pedido.estado == "pagado" %}
+    <div class="banner-estado ok">
+      <span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>
+      <div><h2>¡Pago confirmado!</h2><p>Recibimos tu pago correctamente. Ahora preparamos tu pedido y te avisaremos cuando esté listo.</p></div>
+    </div>
+  {% elif pedido.estado == "preparando" %}
+    <div class="banner-estado espera">
+      <span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></span>
+      <div><h2>Estamos preparando tu pedido</h2><p>Nuestro equipo está alistando los productos. Te avisaremos cuando esté listo.</p></div>
+    </div>
+  {% elif pedido.estado == "listo" %}
+    <div class="banner-estado ok">
+      <span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>
+      <div>
+        <h2>¡Tu pedido está listo!</h2>
+        {% if pedido.metodo_entrega == "retiro" %}
+          <p>Puedes retirarlo en {{ site_direccion }}. Presenta tu número de pedido #{{ pedido.pk }}. Horario: {{ site_horario }}.</p>
+        {% else %}
+          <p>Está listo para despacho y saldrá a la brevedad hacia tu dirección.</p>
+        {% endif %}
+      </div>
+    </div>
+  {% elif pedido.estado == "enviado" %}
+    <div class="banner-estado ok">
+      <span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg></span>
+      <div><h2>Tu pedido está en camino</h2><p>Lo enviamos a {{ pedido.direccion_entrega }}.{% if pedido.seguimiento %} Número de seguimiento: <strong>{{ pedido.seguimiento }}</strong>.{% endif %}</p></div>
+    </div>
+  {% elif pedido.estado == "entregado" %}
+    <div class="banner-estado ok">
+      <span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>
+      <div><h2>Pedido entregado</h2><p>¡Gracias por tu compra! Si todo está bien, nos encantaría leer tu reseña del producto.</p></div>
+    </div>
+  {% elif pedido.estado == "pendiente" %}
+    <div class="banner-estado espera">
+      <span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></span>
+      <div><h2>Esperando confirmación del pago</h2><p>Si ya pagaste, actualiza esta página en unos minutos o contáctanos. Mientras no se confirme, no se prepara el pedido.</p></div>
+    </div>
+  {% else %}
+    <div class="banner-estado error">
+      <span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg></span>
+      <div>
+        <h2>{% if pedido.estado == "anulado" %}Pago anulado{% else %}El pago no se completó{% endif %}</h2>
+        <p>No se realizó ningún cargo. Puedes intentarlo nuevamente desde el carrito o escribirnos si el problema persiste.</p>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if pedido.estado != "rechazado" and pedido.estado != "anulado" %}
+  <div class="linea-tiempo" aria-label="Estado del pedido">
+    {% for paso in pasos %}
+      <div class="paso {% if paso.hecho %}hecho{% endif %} {% if paso.actual %}actual{% endif %}">
+        <span class="punto">{% if paso.hecho %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+        <span class="etiqueta">{{ paso.label }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="pedido-layout">
+    <div>
+      <div class="panel">
+        <div class="panel-cabecera"><h2>Productos del pedido</h2><span class="ayuda">{{ pedido.cantidad_items }} ítem{{ pedido.cantidad_items|pluralize }}</span></div>
+        <div class="responsive-tabla">
+          <table class="tabla-items">
+            <thead><tr><th>Producto</th><th>Precio</th><th>Cant.</th><th class="num">Subtotal</th></tr></thead>
+            <tbody>
+              {% for i in pedido.items.all %}
+              <tr>
+                <td>
+                  <div class="producto-celda">
+                    {% if i.producto and i.producto.imagen %}
+                      <img src="{{ i.producto.imagen.url }}" alt="{{ i.nombre }}" width="48" height="48">
+                    {% else %}
+                      <img src="{% static 'img/placeholder.svg' %}" alt="Sin imagen" width="48" height="48">
+                    {% endif %}
+                    <div>
+                      <strong>{{ i.nombre }}</strong>
+                      <span>PN {{ i.pn }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ i.precio_unitario|clp }}</td>
+                <td>{{ i.cantidad }}</td>
+                <td class="num">{{ i.subtotal|clp }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-cuerpo" style="border-top:1px solid var(--line)">
+          <div class="resumen-fila"><span>Subtotal productos</span><strong>{{ pedido.subtotal|clp }}</strong></div>
+          <div class="resumen-fila"><span>Envío ({{ pedido.get_metodo_entrega_display }})</span><strong>{% if pedido.costo_envio %}{{ pedido.costo_envio|clp }}{% else %}Gratis{% endif %}</strong></div>
+          <div class="resumen-fila total"><span>Total pagado</span><strong>{{ pedido.total|clp }}</strong></div>
+        </div>
+      </div>
+
+      {% if pedido.estado == "pagado" or pedido.estado == "preparando" or pedido.estado == "listo" or pedido.estado == "enviado" or pedido.estado == "entregado" %}
+      <div class="panel">
+        <div class="panel-cabecera"><h2>Información del pago</h2></div>
+        <div class="panel-cuerpo info-lista">
+          <div class="dato"><span class="etiqueta">Orden de compra</span><span class="valor">{{ pedido.buy_order }}</span></div>
+          <div class="dato"><span class="etiqueta">Código de autorización</span><span class="valor">{{ pedido.codigo_autorizacion|default:"—" }}</span></div>
+          {% if pedido.tarjeta_ultimos4 %}
+          <div class="dato"><span class="etiqueta">Tarjeta</span><span class="valor">•••• {{ pedido.tarjeta_ultimos4 }}{% if pedido.cuotas %} · {{ pedido.cuotas }} cuota{{ pedido.cuotas|pluralize }}{% endif %}</span></div>
+          {% endif %}
+          {% if pedido.pagado_en %}
+          <div class="dato"><span class="etiqueta">Pagado el</span><span class="valor">{{ pedido.pagado_en|date:"d/m/Y H:i" }}</span></div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="acciones-pedido">
+        <a class="btn" href="{% url 'lista' %}">← Seguir comprando</a>
+        <a class="btn btn-sec" href="{% url 'mis_pedidos' %}">Ver todos mis pedidos</a>
+        <a class="btn btn-ghost" href="{% url 'contacto' %}">Necesito ayuda</a>
+      </div>
+    </div>
+
+    <aside>
+      <div class="panel">
+        <div class="panel-cabecera"><h3>Datos de entrega</h3></div>
+        <div class="panel-cuerpo info-lista">
+          <div class="dato"><span class="etiqueta">Método</span><span class="valor">{{ pedido.get_metodo_entrega_display }}</span></div>
+          <div class="dato"><span class="etiqueta">Recibe</span><span class="valor">{{ pedido.nombre_contacto|default:pedido.usuario.get_full_name|default:pedido.usuario.username }}</span></div>
+          <div class="dato"><span class="etiqueta">Teléfono</span><span class="valor">{{ pedido.telefono|default:"—" }}</span></div>
+          <div class="dato">
+            <span class="etiqueta">{% if pedido.metodo_entrega == "retiro" %}Punto de retiro{% else %}Dirección{% endif %}</span>
+            <span class="valor">{% if pedido.metodo_entrega == "retiro" or pedido.direccion %}{{ pedido.direccion_entrega }}{% else %}Sin dirección registrada (pedido anterior){% endif %}</span>
+          </div>
+          {% if pedido.referencia and pedido.metodo_entrega == "despacho" %}
+            <div class="dato"><span class="etiqueta">Referencia</span><span class="valor">{{ pedido.referencia }}</span></div>
+          {% endif %}
+          {% if pedido.nota_cliente %}
+            <div class="dato"><span class="etiqueta">Nota del cliente</span><span class="valor">{{ pedido.nota_cliente|linebreaksbr }}</span></div>
+          {% endif %}
+          {% if pedido.seguimiento %}
+            <div class="dato"><span class="etiqueta">Seguimiento</span><span class="valor">{{ pedido.seguimiento }}</span></div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if puede_gestionar_pedidos %}
+      <div class="panel">
+        <div class="panel-cabecera"><h3>Gestión del pedido</h3><span class="pill {{ pedido.estado }}">{{ pedido.get_estado_display }}</span></div>
+        <div class="panel-cuerpo">
+          <div class="dato" style="margin-bottom:14px">
+            <span class="etiqueta">Responsable interno</span>
+            <span class="valor">
+              {% if pedido.responsable %}
+                {{ pedido.responsable.get_full_name|default:pedido.responsable.username }}
+              {% else %}
+                Sin asignar
+              {% endif %}
+            </span>
+          </div>
+          <form method="post" action="{% url 'pedido_estado' pedido.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <div class="campo">
+              <label for="estado">Cambiar estado</label>
+              <select name="estado" id="estado">
+                {% for valor, etiqueta in estados %}
+                  <option value="{{ valor }}" {% if pedido.estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="campo">
+              <label for="seguimiento">Número de seguimiento</label>
+              <input type="text" name="seguimiento" id="seguimiento" value="{{ pedido.seguimiento }}" placeholder="Ej: Chilexpress 123456789">
+            </div>
+            <div class="campo">
+              <label for="nota_interna">Nota interna</label>
+              <textarea name="nota_interna" id="nota_interna" rows="3" placeholder="Solo visible para el equipo">{{ pedido.nota_interna }}</textarea>
+            </div>
+            <button class="btn btn-bloque" type="submit">Actualizar pedido</button>
+          </form>
+          <p class="ayuda" style="margin-top:10px">Al guardar quedarás como responsable interno. También puedes gestionarlo desde <a href="{% url 'gestion_pedidos' %}">Gestión de pedidos</a>.</p>
+        </div>
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

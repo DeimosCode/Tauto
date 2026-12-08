@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+{% block title %}{{ usuario.username }} · Usuarios{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="migas" aria-label="Migas de pan">
+    <a href="{% url 'panel' %}">Panel interno</a>
+    <span class="sep">/</span>
+    <a href="{% url 'gestion_usuarios' %}">Usuarios</a>
+    <span class="sep">/</span>
+    <span>{{ usuario.username }}</span>
+  </nav>
+
+  <div class="pedido-cabecera">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        {% if usuario.is_superuser %}
+          <span class="role role-administrador">Superusuario</span>
+        {% else %}
+          <span class="role role-{{ perfil.rol }}">{{ perfil.get_rol_display }}</span>
+        {% endif %}
+        {% if usuario.is_active %}
+          <span class="pill listo">Cuenta activa</span>
+        {% else %}
+          <span class="pill rechazado">Cuenta inactiva</span>
+        {% endif %}
+      </div>
+      <h1>{{ usuario.get_full_name|default:usuario.username }}</h1>
+      <p class="sub">{{ usuario.username }} · {{ usuario.email|default:"Sin correo" }} · Registro {{ usuario.date_joined|date:"d/m/Y" }}</p>
+    </div>
+    <a class="btn btn-sec" href="{% url 'gestion_usuarios' %}">← Volver a usuarios</a>
+  </div>
+
+  <div class="pedido-layout">
+    <div>
+      <div class="panel">
+        <div class="panel-cabecera"><h2>Datos de la cuenta</h2></div>
+        <div class="panel-cuerpo info-lista">
+          <div class="dato"><span class="etiqueta">Nombre completo</span><span class="valor">{{ usuario.get_full_name|default:"No registrado" }}</span></div>
+          <div class="dato"><span class="etiqueta">Usuario</span><span class="valor">{{ usuario.username }}</span></div>
+          <div class="dato"><span class="etiqueta">Correo</span><span class="valor">{{ usuario.email|default:"Sin correo" }}</span></div>
+          <div class="dato"><span class="etiqueta">Último ingreso</span><span class="valor">{{ usuario.last_login|date:"d/m/Y H:i"|default:"Nunca" }}</span></div>
+          <div class="dato"><span class="etiqueta">Rol interno</span><span class="valor">{% if usuario.is_superuser %}Superusuario (acceso total){% else %}{{ perfil.get_rol_display }}{% endif %}</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-cabecera"><h2>Dirección y contacto guardados</h2></div>
+        <div class="panel-cuerpo info-lista">
+          <div class="dato"><span class="etiqueta">Teléfono</span><span class="valor">{{ perfil.telefono|default:"Sin teléfono" }}</span></div>
+          <div class="dato"><span class="etiqueta">Dirección</span><span class="valor">{{ perfil.direccion|default:"Sin dirección" }}</span></div>
+          <div class="dato"><span class="etiqueta">Comuna / Región</span><span class="valor">{{ perfil.comuna|default:"—" }}{% if perfil.region %} · {{ perfil.region }}{% endif %}</span></div>
+          <div class="dato"><span class="etiqueta">Referencia</span><span class="valor">{{ perfil.referencia|default:"—" }}</span></div>
+          {% if ultimo_con_direccion %}
+            <div class="dato">
+              <span class="etiqueta">Origen disponible para restaurar</span>
+              <span class="valor">Pedido <a href="{% url 'pedido_detalle' ultimo_con_direccion.pk %}">#{{ ultimo_con_direccion.pk }}</a> del {{ ultimo_con_direccion.creado|date:"d/m/Y" }}</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-cabecera"><h2>Pedidos de este usuario</h2><span class="ayuda">{{ n_pedidos }} en total · {{ total_comprado|clp }} comprado</span></div>
+        {% if pedidos %}
+        <div class="responsive-tabla">
+          <table class="tabla-items">
+            <thead><tr><th>Pedido</th><th>Fecha</th><th>Estado</th><th class="num">Total</th></tr></thead>
+            <tbody>
+              {% for p in pedidos %}
+              <tr>
+                <td><a href="{% url 'pedido_detalle' p.pk %}">#{{ p.pk }}</a></td>
+                <td>{{ p.creado|date:"d/m/Y H:i" }}</td>
+                <td><span class="pill {{ p.estado }}">{{ p.get_estado_display }}</span></td>
+                <td class="num">{{ p.total|clp }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="panel-cuerpo"><p class="ayuda">Este usuario todavía no tiene pedidos.</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <aside>
+      <div class="panel">
+        <div class="panel-cabecera"><h3>Acciones de administración</h3></div>
+        <div class="panel-cuerpo acciones-admin">
+          {% if es_yo %}
+            <div class="aviso-protegido">No puedes cambiar tu propio rol ni desactivar tu cuenta desde aquí. Pídelo a otro administrador o al superusuario.</div>
+          {% elif protegido %}
+            <div class="aviso-protegido">Esta es una cuenta de superusuario. Solo otro superusuario puede modificar su rol o estado.</div>
+          {% else %}
+            <form method="post" action="{% url 'usuario_rol' usuario.pk %}">
+              {% csrf_token %}
+              <div class="campo">
+                <label for="{{ form_rol.rol.id_for_label }}">Rol del usuario</label>
+                {{ form_rol.rol }}
+                <small class="ayuda">Vendedor: publica productos. Jefe: productos y pedidos. Administrador: todo y usuarios.</small>
+              </div>
+              <button type="submit" class="btn">Guardar rol</button>
+            </form>
+
+            <hr>
+
+            <form method="post" action="{% url 'usuario_estado' usuario.pk %}">
+              {% csrf_token %}
+              {% if usuario.is_active %}
+                <input type="hidden" name="accion" value="desactivar">
+                <button type="submit" class="btn btn-rojo">Desactivar cuenta</button>
+              {% else %}
+                <input type="hidden" name="accion" value="activar">
+                <button type="submit" class="btn">Reactivar cuenta</button>
+              {% endif %}
+            </form>
+
+            <hr>
+
+            <form method="post" action="{% url 'usuario_restaurar' usuario.pk %}">
+              {% csrf_token %}
+              <p class="ayuda" style="margin-top:0">
+                {% if ultimo_con_direccion %}
+                  Recupera teléfono, región, comuna, dirección y referencia desde el pedido #{{ ultimo_con_direccion.pk }}.
+                {% else %}
+                  No hay pedidos con dirección para restaurar.
+                {% endif %}
+              </p>
+              <button type="submit" class="btn btn-sec" {% if not ultimo_con_direccion %}disabled{% endif %}>Restaurar datos de envío</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-cabecera"><h3>Permisos del rol actual</h3></div>
+        <div class="panel-cuerpo info-lista">
+          <div class="dato"><span class="etiqueta">Publicar productos</span><span class="valor">{% if perfil.puede_publicar %}Sí{% else %}No{% endif %}</span></div>
+          <div class="dato"><span class="etiqueta">Gestionar pedidos</span><span class="valor">{% if perfil.puede_gestionar_pedidos %}Sí{% else %}No{% endif %}</span></div>
+          <div class="dato"><span class="etiqueta">Administrar usuarios</span><span class="valor">{% if perfil.puede_administrar %}Sí{% else %}No{% endif %}</span></div>
+          <div class="dato"><span class="etiqueta">Acceso a Django admin</span><span class="valor">{% if usuario.is_superuser %}Sí{% else %}No{% endif %}</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

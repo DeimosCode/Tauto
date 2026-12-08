@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load static tienda_extras %}
+{% block title %}{{ titulo }} · {{ site_nombre }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="migas" aria-label="Migas de pan">
+    <a href="{% url 'lista' %}">Inicio</a>
+    <span class="sep">/</span>
+    <span>{{ titulo }}</span>
+  </nav>
+
+  <div class="pedidos-cabecera">
+    <div>
+      <h1>{{ titulo }}</h1>
+      <p>Completa los datos del producto. Puedes subir hasta 5 imágenes en total (portada + galería).</p>
+    </div>
+    {% if producto %}<a class="btn btn-sec" href="{% url 'detalle' producto.pk %}">Ver producto</a>{% endif %}
+  </div>
+
+  {% if form.non_field_errors %}
+    <div class="errores-form">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="panel" style="max-width:900px">
+      <div class="form-seccion">
+        <h2><span class="num">1</span> Información del producto</h2>
+        <div class="campo">
+          <label for="{{ form.nombre.id_for_label }}">Nombre</label>
+          {{ form.nombre }}
+          {% for e in form.nombre.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="campo">
+          <label for="{{ form.descripcion_corta.id_for_label }}">Descripción corta</label>
+          {{ form.descripcion_corta }}
+          <small class="ayuda">Aparece en las tarjetas del catálogo. Máximo 180 caracteres.</small>
+          {% for e in form.descripcion_corta.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="campo">
+          <label for="{{ form.descripcion.id_for_label }}">Descripción completa</label>
+          {{ form.descripcion }}
+          {% for e in form.descripcion.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="campo" style="margin-bottom:0">
+          <label for="{{ form.especificaciones.id_for_label }}">Especificaciones</label>
+          {{ form.especificaciones }}
+          <small class="ayuda">Una característica por línea. Ej: Medida: 205/55 R16</small>
+          {% for e in form.especificaciones.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-seccion">
+        <h2><span class="num">2</span> Clasificación y precio</h2>
+        <div class="fila-campos">
+          <div class="campo">
+            <label for="{{ form.categoria.id_for_label }}">Categoría</label>
+            {{ form.categoria }}
+            {% for e in form.categoria.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+          <div class="campo">
+            <label for="{{ form.marca.id_for_label }}">Marca</label>
+            {{ form.marca }}
+            {% for e in form.marca.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+        </div>
+        <div class="fila-campos">
+          <div class="campo">
+            <label for="{{ form.pn.id_for_label }}">PN (número de parte)</label>
+            {{ form.pn }}
+            {% for e in form.pn.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+          <div class="campo">
+            <label for="{{ form.precio.id_for_label }}">Precio (CLP)</label>
+            {{ form.precio }}
+            {% for e in form.precio.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          </div>
+        </div>
+        <div class="campo">
+          <label for="{{ form.stock.id_for_label }}">Stock disponible</label>
+          {{ form.stock }}
+          <small class="ayuda">Unidades para vender. Se descuenta al reservar una orden y se repone si se anula.</small>
+          {% for e in form.stock.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        </div>
+        {% if form.activo %}
+        <label class="check" for="{{ form.activo.id_for_label }}">
+          {{ form.activo }}
+          <span>Producto visible en la tienda</span>
+        </label>
+        {% else %}
+        <p class="ayuda">La visibilidad del producto la controla un administrador.</p>
+        {% endif %}
+      </div>
+
+      <div class="form-seccion">
+        <h2><span class="num">3</span> Imágenes</h2>
+        <div class="campo">
+          <label for="{{ form.imagen.id_for_label }}">Imagen de portada</label>
+          {{ form.imagen }}
+          <small class="ayuda">Se optimiza automáticamente a WebP. Máximo 8 MB.</small>
+          {% for e in form.imagen.errors %}<span class="error">{{ e }}</span>{% endfor %}
+          {% if producto and producto.imagen %}
+            <img src="{{ producto.imagen.url }}" alt="Portada actual" style="width:110px;height:110px;object-fit:cover;border-radius:10px;margin-top:10px">
+          {% endif %}
+        </div>
+
+        <div class="campo" style="margin-bottom:0">
+          <label for="imagenes">Galería adicional (máximo 5 imágenes en total)</label>
+          <input type="file" id="imagenes" name="imagenes" accept="image/jpeg,image/png,image/webp" multiple>
+          <small class="ayuda">Puedes seleccionar varias imágenes. Si ya tienes 5, elimina una para subir otra.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="acciones-pedido" style="margin-top:18px">
+      <button type="submit" class="btn btn-grande">Guardar producto</button>
+      <a class="btn btn-sec" href="{% url 'lista' %}">Cancelar</a>
+    </div>
+  </form>
+
+  {% if producto and imagenes %}
+  <div class="panel" style="max-width:900px;margin-top:20px">
+    <div class="panel-cabecera"><h3>Galería actual</h3><span class="ayuda">{{ imagenes|length }} imagen{{ imagenes|length|pluralize }} adicional{{ imagenes|length|pluralize }}</span></div>
+    <div class="panel-cuerpo" style="display:flex;gap:12px;flex-wrap:wrap">
+      {% for img in imagenes %}
+      <div style="width:110px">
+        <img src="{{ img.imagen.url }}" alt="{{ img.alt }}" style="width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">
+        <form method="post" action="{% url 'imagen_borrar' img.pk %}" data-confirmar="¿Eliminar esta imagen?" style="margin-top:6px">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-rojo btn-sm" style="width:100%">Eliminar</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% load static tienda_extras %}
+<article class="producto">
+  <div class="producto-media">
+    <a href="{% url 'detalle' p.pk %}" aria-label="Ver {{ p.nombre }}">
+      {% if p.imagen %}
+        <img src="{{ p.imagen.url }}" alt="{{ p.nombre }}" loading="lazy" width="600" height="600">
+      {% else %}
+        <img src="{% static 'img/placeholder.svg' %}" alt="Sin imagen disponible" loading="lazy" width="600" height="600">
+      {% endif %}
+    </a>
+    {% if not p.activo %}<span class="badge agotado">Oculto</span>{% endif %}
+    {% if p.activo and p.stock == 0 %}<span class="badge agotado">Sin stock</span>{% endif %}
+    {% if p.activo and p.n_resenas > 4 %}<span class="badge nuevo">Recomendado</span>{% endif %}
+    {% if p.activo and p.stock > 0 %}
+      <div class="producto-quick">
+        <form method="post" action="{% url 'carrito_agregar' p.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="btn">+ Agregar al carrito</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+  <div class="producto-cuerpo">
+    <span class="producto-marca">{{ p.marca }}</span>
+    <a class="producto-nombre" href="{% url 'detalle' p.pk %}">{{ p.nombre }}</a>
+    {% if p.descripcion_breve %}<span class="producto-desc">{{ p.descripcion_breve }}</span>{% endif %}
+    {% if p.n_resenas %}
+      <span class="rating">
+        <span class="estrellas">{% for i in p.rating|estrellas %}{% if i <= p.rating %}★{% else %}<span class="apagada">★</span>{% endif %}{% endfor %}</span>
+        {{ p.rating|floatformat:1 }} ({{ p.n_resenas }})
+      </span>
+    {% else %}
+      <span class="producto-meta">PN {{ p.pn }}{% if p.stock > 0 %} · {{ p.stock }} disponible{{ p.stock|pluralize }}{% endif %}</span>
+    {% endif %}
+    <div class="producto-pie">
+      <span class="precio">{{ p.precio|clp }}</span>
+    </div>
+  </div>
+</article>

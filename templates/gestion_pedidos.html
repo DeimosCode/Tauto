@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+{% block title %}Gestión de pedidos · {{ site_nombre }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="migas" aria-label="Migas de pan">
+    <a href="{% url 'lista' %}">Inicio</a>
+    <span class="sep">/</span>
+    <span>Gestión de pedidos</span>
+  </nav>
+
+  <div class="pedidos-cabecera">
+    <div>
+      <h1>Gestión de pedidos</h1>
+      <p>Actualiza el estado de cada pedido para avisar a tus clientes si está en preparación, listo o entregado.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="{% url 'pedido_crear' %}">+ Nueva orden</a>
+      <a class="btn btn-sec" href="{% url 'gestion_productos' %}">Productos</a>
+      <a class="btn btn-sec" href="{% url 'panel' %}">Panel interno</a>
+      {% if puede_administrar %}<a class="btn btn-sec" href="{% url 'gestion_usuarios' %}">Usuarios</a>{% endif %}
+    </div>
+  </div>
+
+  <div class="gestion-stats">
+    <a class="stat {% if estado == 'pendiente' %}alerta{% endif %}" href="?estado=pendiente">
+      <div class="n">{{ counts.total_pendiente }}</div>
+      <div class="l">Pendientes de pago</div>
+    </a>
+    <a class="stat" href="?estado=pagado">
+      <div class="n">{{ counts.total_pagado }}</div>
+      <div class="l">Pagados por preparar</div>
+    </a>
+    <a class="stat" href="?estado=preparando">
+      <div class="n">{{ counts.total_preparando }}</div>
+      <div class="l">En preparación</div>
+    </a>
+    <a class="stat" href="?estado=listo">
+      <div class="n">{{ counts.total_listo }}</div>
+      <div class="l">Listos para entregar</div>
+    </a>
+    <a class="stat" href="?estado=enviado">
+      <div class="n">{{ counts.total_enviado }}</div>
+      <div class="l">Enviados</div>
+    </a>
+    <a class="stat" href="{% url 'gestion_pedidos' %}">
+      <div class="n">{{ total_pedidos }}</div>
+      <div class="l">Pedidos totales</div>
+    </a>
+  </div>
+
+  <div class="gestion-barra">
+    <form method="get">
+      <input type="search" name="q" value="{{ q }}" placeholder="Buscar por pedido, cliente, correo u orden de compra…">
+      <select name="estado">
+        <option value="">Todos los estados</option>
+        {% for valor, etiqueta in estados %}
+          <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+      </select>
+      <select name="responsable" aria-label="Filtrar por responsable">
+        <option value="">Todos los responsables</option>
+        <option value="mi" {% if responsable == "mi" %}selected{% endif %}>Asignados a mí</option>
+        <option value="sin" {% if responsable == "sin" %}selected{% endif %}>Sin asignar ({{ sin_responsable }})</option>
+      </select>
+      <button class="btn" type="submit">Filtrar</button>
+      {% if q or estado or responsable %}<a class="btn btn-sec" href="{% url 'gestion_pedidos' %}">Limpiar</a>{% endif %}
+    </form>
+  </div>
+
+  <p class="ayuda" style="margin-bottom:14px">Al guardar un estado quedarás registrado como responsable interno del pedido. Los clientes no ven este dato.</p>
+
+  {% if page.object_list %}
+  <div class="responsive-tabla">
+    <table class="tabla-pedidos">
+      <thead>
+        <tr>
+          <th>Pedido</th>
+          <th>Cliente</th>
+          <th>Total</th>
+          <th>Estado</th>
+          <th>Responsable</th>
+          <th>Actualizar</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in page %}
+        <tr>
+          <td>
+            <strong>#{{ p.pk }}</strong>
+            <div class="cliente"><span>{{ p.creado|date:"d/m/Y H:i" }}</span></div>
+            <div class="cliente"><span>{{ p.get_metodo_entrega_display }}</span></div>
+          </td>
+          <td>
+            <div class="cliente">
+              <strong>{{ p.nombre_contacto|default:p.usuario.get_full_name|default:p.usuario.username }}</strong>
+              <span>{{ p.email_contacto|default:p.usuario.email }}</span><br>
+              <span>{{ p.telefono|default:"Sin teléfono" }}</span>
+            </div>
+          </td>
+          <td><strong>{{ p.total|clp }}</strong></td>
+          <td><span class="pill {{ p.estado }}">{{ p.get_estado_display }}</span></td>
+          <td>
+            {% if p.responsable %}
+              {{ p.responsable.get_full_name|default:p.responsable.username }}
+            {% else %}
+              <span class="dato-tabla">Sin asignar</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" action="{% url 'pedido_estado' p.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <select name="estado" aria-label="Estado del pedido #{{ p.pk }}">
+                {% for valor, etiqueta in estados %}
+                  <option value="{{ valor }}" {% if p.estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-sm" type="submit">Guardar</button>
+            </form>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <a class="btn btn-sec btn-sm" href="{% url 'pedido_detalle' p.pk %}">Ver</a>
+              <a class="btn btn-sec btn-sm" href="{% url 'pedido_editar' p.pk %}">Editar</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.has_other_pages %}
+  <nav class="paginacion" aria-label="Paginación">
+    {% if page.has_previous %}<a href="?{% querystring page=page.previous_page_number %}">← Anterior</a>{% endif %}
+    {% for n in page.paginator.page_range %}
+      {% if n == page.number %}<span class="actual">{{ n }}</span>
+      {% elif n >= page.number|add:"-2" and n <= page.number|add:"2" %}<a href="?{% querystring page=n %}">{{ n }}</a>{% endif %}
+    {% endfor %}
+    {% if page.has_next %}<a href="?{% querystring page=page.next_page_number %}">Siguiente →</a>{% endif %}
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="vacio">
+    <span class="vacio-icono">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4z"/><path d="M8 6V4h8v2M4 11h16"/></svg>
+    </span>
+    <h2>No hay pedidos con esos filtros</h2>
+    <p>Cuando un cliente compre, el pedido aparecerá aquí para que puedas gestionarlo.</p>
+    <a class="btn" href="{% url 'gestion_pedidos' %}">Ver todos los pedidos</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

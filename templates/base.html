@@ -1,0 +1,261 @@
+{% load static tienda_extras %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_nombre }} · {{ site_slogan }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site_slogan }}. Compra online con despacho a todo Chile y pago seguro.{% endblock %}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/tienda.css' %}">
+</head>
+<body>
+<a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+<div class="topbar">
+  <div class="container">
+    <span class="topbar-msg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>
+      {% if envio_gratis_desde %}Despacho gratis en compras sobre {{ envio_gratis_desde|clp }}{% else %}Despacho a todo Chile{% endif %}
+    </span>
+    <div class="topbar-links">
+      <a href="{% url 'como_comprar' %}">Cómo comprar</a>
+      <a href="{% url 'envios' %}">Envíos y devoluciones</a>
+      <a href="tel:{{ site_telefono }}">{{ site_telefono }}</a>
+    </div>
+  </div>
+</div>
+
+<header class="header">
+  <div class="container header-inner">
+    <a class="marca" href="{% url 'lista' %}" aria-label="{{ site_nombre }} · Inicio">
+      <img src="{% static 'img/logo.svg' %}" alt="Logo {{ site_nombre }}" width="42" height="42">
+      <span class="marca-texto">
+        <strong>{{ site_nombre }}</strong>
+        <small>{{ site_slogan }}</small>
+      </span>
+    </a>
+
+    <form class="buscador" action="{% url 'lista' %}" method="get" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" name="q" value="{{ q|default:'' }}" placeholder="Buscar repuesto, marca o número de parte…" aria-label="Buscar productos">
+      <button type="submit">Buscar</button>
+    </form>
+
+    <div class="acciones-header">
+      {% if user.is_authenticated %}
+        <details class="cuenta" data-cuenta>
+          <summary aria-label="Mi cuenta">
+            <span class="boton-cuenta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+              <span class="nombre">{{ user.username }}</span>
+            </span>
+          </summary>
+          <div class="menu-desplegable">
+            <div class="menu-cabecera">
+              <strong>{{ user.get_full_name|default:user.username }}</strong>
+              <span>{{ user.email|default:"Sin correo registrado" }}</span>
+              {% if es_interno %}<span class="role role-{{ rol_clase }}">{{ rol_etiqueta }}</span>{% endif %}
+            </div>
+            <a href="{% url 'perfil' %}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+              Mi cuenta y dirección
+            </a>
+            {% if not es_interno %}
+            <a href="{% url 'mis_pedidos' %}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4z"/><path d="M8 6V4h8v2M4 11h16"/></svg>
+              Mis pedidos
+            </a>
+            {% endif %}
+            {% if es_interno %}
+              <div class="separador"></div>
+              <a href="{% url 'panel' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                Panel interno
+              </a>
+              {% if puede_publicar %}
+                <a href="{% url 'gestion_productos' %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4z"/><path d="M8 7V4h8v3M9 12h6M9 16h4"/></svg>
+                  Productos e inventario
+                </a>
+                <a href="{% url 'producto_crear' %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  Nuevo producto
+                </a>
+              {% endif %}
+              {% if puede_gestionar_pedidos %}
+                <a href="{% url 'gestion_pedidos' %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+                  Gestión de pedidos
+                </a>
+                <a href="{% url 'pedido_crear' %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  Nueva orden manual
+                </a>
+              {% endif %}
+              {% if puede_administrar %}
+                <a href="{% url 'gestion_usuarios' %}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M17 8h5M19.5 5.5v5"/></svg>
+                  Usuarios y roles
+                </a>
+              {% endif %}
+            {% endif %}
+            {% if user.is_superuser %}
+              <div class="separador"></div>
+              <a href="{% url 'admin:index' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                Administración Django
+              </a>
+            {% endif %}
+            <div class="separador"></div>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button type="submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17l5-5-5-5M20 12H9M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/></svg>
+                Cerrar sesión
+              </button>
+            </form>
+          </div>
+        </details>
+      {% else %}
+        <a class="btn btn-ghost btn-sm" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Ingresar</a>
+        <a class="btn btn-sm" href="{% url 'registro' %}">Crear cuenta</a>
+      {% endif %}
+
+      <a class="carrito-btn" href="{% url 'carrito' %}" aria-label="Ver carrito de compras">
+        <span class="icono-carrito">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 3.5h2.2l2.5 12.1a1.2 1.2 0 0 0 1.2 1h8.6a1.2 1.2 0 0 0 1.2-.9L20.5 8H6.1"/>
+            <circle cx="9.5" cy="20.2" r="1.4" fill="currentColor" stroke="none"/>
+            <circle cx="17.5" cy="20.2" r="1.4" fill="currentColor" stroke="none"/>
+          </svg>
+          {% if carrito_cantidad %}<span class="carrito-badge">{{ carrito_cantidad }}</span>{% endif %}
+        </span>
+        <span class="carrito-total">Mi carrito<strong>{{ carrito_cantidad|default:0 }} producto{{ carrito_cantidad|pluralize:"s" }}</strong></span>
+      </a>
+    </div>
+  </div>
+
+  <nav class="nav-categorias" aria-label="Categorías">
+    <div class="container">
+      <a href="{% url 'lista' %}" class="{% if request.resolver_match.url_name == 'lista' and not cat %}activo{% endif %}">Todo el catálogo</a>
+      {% for c in categorias_menu %}
+        <a href="{% url 'lista' %}?categoria={{ c.pk }}" class="{% if cat == c.pk|stringformat:"s" %}activo{% endif %}">{{ c.nombre }}</a>
+      {% endfor %}
+      <a href="{% url 'lista' %}?orden=precio_asc">Ordenar por precio</a>
+      {% if es_interno %}
+        <a href="{% url 'panel' %}" class="destacado">Panel interno</a>
+      {% else %}
+        <a href="{% url 'resenas' %}" class="destacado">Reseñas de clientes</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>
+
+<main id="contenido">
+  {% if messages %}
+    <div class="container" style="margin-top:18px">
+      {% for m in messages %}
+        <div class="flash {{ m.tags }}" role="status" data-flash>{{ m }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="marca" href="{% url 'lista' %}">
+          <img src="{% static 'img/logo.svg' %}" alt="Logo {{ site_nombre }}" width="42" height="42">
+          <span class="marca-texto">
+            <strong>{{ site_nombre }}</strong>
+            <small>{{ site_slogan }}</small>
+          </span>
+        </a>
+        <p>Repuestos, neumáticos y accesorios seleccionados. Asesoría real para que compres la pieza correcta, con despacho a todo Chile.</p>
+        <ul class="footer-contacto">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span>{{ site_direccion }}</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.4 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+            <a href="tel:{{ site_telefono }}">{{ site_telefono }}</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <a href="mailto:{{ site_email }}">{{ site_email }}</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>{{ site_horario }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Tienda</h3>
+        <ul>
+          <li><a href="{% url 'lista' %}">Catálogo completo</a></li>
+          <li><a href="{% url 'como_comprar' %}">Cómo comprar</a></li>
+          <li><a href="{% url 'resenas' %}">Reseñas de clientes</a></li>
+          <li><a href="{% url 'quienes_somos' %}">Quiénes somos</a></li>
+          <li><a href="{% url 'contacto' %}">Contacto</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Ayuda</h3>
+        <ul>
+          <li><a href="{% url 'envios' %}">Política de envío</a></li>
+          <li><a href="{% url 'devoluciones' %}">Cambios y devoluciones</a></li>
+          <li><a href="{% url 'terminos' %}">Términos y condiciones</a></li>
+          {% if es_interno %}
+            <li><a href="{% url 'panel' %}">Panel interno</a></li>
+            <li><a href="{% url 'gestion_productos' %}">Productos e inventario</a></li>
+            <li><a href="{% url 'gestion_pedidos' %}">Gestión de pedidos</a></li>
+          {% else %}
+            <li><a href="{% url 'mis_pedidos' %}">Estado de mi pedido</a></li>
+            <li><a href="{% url 'perfil' %}">Mi cuenta y dirección</a></li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <div>
+        <h3>Pago seguro</h3>
+        <p>Aceptamos Webpay Plus: tarjetas de crédito, débito y Redcompra. Tus datos se procesan en Transbank, nunca en nuestra tienda.</p>
+        <div class="footer-pagos">
+          <span>Webpay</span><span>Redcompra</span><span>Crédito</span><span>Débito</span>
+        </div>
+        <ul class="footer-contacto">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Compra protegida y boleta electrónica.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-inferior">
+      <span>© {% now "Y" %} {{ site_nombre }}. Todos los derechos reservados.</span>
+      <div class="legal">
+        <a href="{% url 'terminos' %}">Términos</a>
+        <a href="{% url 'envios' %}">Envíos</a>
+        <a href="{% url 'devoluciones' %}">Devoluciones</a>
+        <a href="{% url 'contacto' %}">Contacto</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% if site_whatsapp %}
+<a class="whatsapp-flotante" href="https://wa.me/{{ site_whatsapp }}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.5-.6c.1-.1.2-.3.3-.4.1-.2 0-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.7 2.7 4.2 3.7 2.1.9 2.5.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1z"/></svg>
+</a>
+{% endif %}
+
+<script src="{% static 'js/tienda.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

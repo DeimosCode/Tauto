@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Crear cuenta · {{ site_nombre }}{% endblock %}
+
+{% block content %}
+<div class="container auth-fondo">
+  <div class="auth-card">
+    <a class="auth-logo" href="{% url 'lista' %}">
+      <img src="{% static 'img/logo.svg' %}" alt="{{ site_nombre }}" width="52" height="52">
+    </a>
+    <h1>Crea tu cuenta</h1>
+    <p>Guarda tu dirección, revisa tus pedidos y compra más rápido la próxima vez.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="fila-campos">
+        <div class="campo">
+          <label for="{{ form.first_name.id_for_label }}">Nombre</label>
+          {{ form.first_name }}
+          {% for e in form.first_name.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="campo">
+          <label for="{{ form.last_name.id_for_label }}">Apellido</label>
+          {{ form.last_name }}
+          {% for e in form.last_name.errors %}<span class="error">{{ e }}</span>{% endfor %}
+        </div>
+      </div>
+      <div class="campo">
+        <label for="{{ form.username.id_for_label }}">Nombre de usuario</label>
+        {{ form.username }}
+        {% for e in form.username.errors %}<span class="error">{{ e }}</span>{% endfor %}
+      </div>
+      <div class="campo">
+        <label for="{{ form.email.id_for_label }}">Correo electrónico</label>
+        {{ form.email }}
+        {% for e in form.email.errors %}<span class="error">{{ e }}</span>{% endfor %}
+      </div>
+      <div class="campo">
+        <label for="{{ form.password1.id_for_label }}">Contraseña</label>
+        {{ form.password1 }}
+        {% if form.password1.help_text %}<small class="ayuda">{{ form.password1.help_text|safe }}</small>{% endif %}
+        {% for e in form.password1.errors %}<span class="error">{{ e }}</span>{% endfor %}
+      </div>
+      <div class="campo">
+        <label for="{{ form.password2.id_for_label }}">Repite la contraseña</label>
+        {{ form.password2 }}
+        {% for e in form.password2.errors %}<span class="error">{{ e }}</span>{% endfor %}
+      </div>
+      <div class="campo">
+        <label for="id_verificacion">{{ form.verificacion.label }}</label>
+        <p class="captcha-pregunta">{{ pregunta_captcha }}</p>
+        <input type="number" name="verificacion" id="id_verificacion" min="0"
+               inputmode="numeric" autocomplete="off" placeholder="Escribe el resultado"
+               class="campo" value="" required>
+        <small class="ayuda">{{ form.verificacion.help_text }}</small>
+        {% for e in form.verificacion.errors %}<span class="error">{{ e }}</span>{% endfor %}
+      </div>
+      <div class="hp" aria-hidden="true">
+        {{ form.sitio_web }}
+      </div>
+      {% if form.non_field_errors %}
+        <div class="errores-form" style="margin-top:8px">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+      {% endif %}
+      <button type="submit" class="btn btn-grande btn-bloque">Crear cuenta</button>
+    </form>
+
+    <div class="pie">
+      ¿Ya tienes cuenta? <a href="{% url 'login' %}">Ingresa aquí</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

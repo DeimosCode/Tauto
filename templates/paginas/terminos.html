@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+{% block title %}Términos y condiciones · {{ site_nombre }}{% endblock %}
+{% block description %}Términos y condiciones de compra, uso del sitio y tratamiento de datos de {{ site_nombre }}.{% endblock %}
+
+{% block content %}
+<section class="pagina-hero">
+  <div class="container">
+    <div class="eyebrow">Información legal</div>
+    <h1>Términos y condiciones</h1>
+    <p class="entradilla">
+      Estas condiciones regulan el uso del sitio y la compra de productos en {{ site_nombre }}.
+      Al comprar aceptas lo aquí descrito.
+    </p>
+  </div>
+</section>
+
+<div class="pagina-cuerpo">
+  <div class="container">
+    <div class="prosa">
+      <p><strong>Última actualización:</strong> {% now "d \d\e F \d\e Y" %} · <strong>Responsable:</strong> {{ site_nombre }}, {{ site_direccion }}.</p>
+
+      <h2>1. Identificación del vendedor</h2>
+      <p>
+        {{ site_nombre }} opera esta tienda online y es responsable de la venta de los productos publicados.
+        Puedes contactarnos en <a href="mailto:{{ site_email }}">{{ site_email }}</a> o al
+        <a href="tel:{{ site_telefono }}">{{ site_telefono }}</a>, en el horario {{ site_horario }}.
+      </p>
+
+      <h2>2. Uso del sitio</h2>
+      <p>
+        El sitio está destinado a personas mayores de 18 años con capacidad legal para contratar. Te
+        comprometes a entregar información veraz, mantener la confidencialidad de tu contraseña y no
+        usar la tienda para fines ilícitos o fraudulentos.
+      </p>
+
+      <h2>3. Productos y precios</h2>
+      <p>
+        Los precios se expresan en pesos chilenos (CLP) e incluyen impuestos. Las fotografías son
+        referenciales: pueden existir variaciones de color, presentación o empaque según el proveedor.
+        Los números de parte (PN) se publican para facilitar la identificación de la pieza.
+      </p>
+      <p>
+        Si detectamos un error evidente de precio o stock, te contactaremos antes de despachar para
+        confirmar la compra o anularla y devolver el monto pagado.
+      </p>
+
+      <h2>4. Cuenta y pedidos</h2>
+      <p>
+        Para completar una compra debes crear una cuenta con un correo válido. En tu cuenta puedes
+        revisar tus pedidos, el estado de cada uno y guardar tu dirección de despacho.
+      </p>
+      <p>
+        Una vez confirmado el pago, el pedido queda registrado. Te informaremos por correo y en la
+        página del pedido cuando pase a “En preparación”, “Listo”, “Enviado” y “Entregado”.
+      </p>
+
+      <h2>5. Pago</h2>
+      <p>
+        Los pagos se procesan a través de Webpay Plus (Transbank) mediante tarjetas de crédito,
+        débito y Redcompra. No almacenamos los datos completos de tu tarjeta: la información sensible
+        es procesada por Transbank.
+      </p>
+      <p>
+        El pago se considera confirmado solo cuando Transbank autoriza la transacción y el monto
+        coincide con el total del pedido. Si el pago es rechazado o anulado, el pedido no se prepara
+        y no se efectúa cargo.
+      </p>
+
+      <h2>6. Despacho y retiro</h2>
+      <p>
+        Los plazos, costos y condiciones de entrega se detallan en la
+        <a href="{% url 'envios' %}">política de envío</a>. También puedes retirar sin costo en
+        {{ site_direccion }}, coordinando previamente.
+      </p>
+
+      <h2>7. Cambios, devoluciones y garantía</h2>
+      <p>
+        Tienes derecho a retracto dentro de 10 días desde la recepción, y a cambios dentro de 30 días,
+        según se explica en la <a href="{% url 'devoluciones' %}">política de cambios y devoluciones</a>.
+        La garantía legal de los productos se rige por la Ley N.º 19.496.
+      </p>
+
+      <h2>8. Datos personales</h2>
+      <p>
+        Tratamos tus datos (nombre, correo, teléfono y dirección) con la finalidad de procesar pedidos,
+        despachar, entregar soporte y enviar información sobre tu compra. No vendemos ni cedemos tus
+        datos a terceros ajenos a la operación, salvo a los proveedores necesarios para el pago y el
+        despacho.
+      </p>
+      <p>
+        Puedes solicitar el acceso, rectificación o eliminación de tus datos escribiendo a
+        <a href="mailto:{{ site_email }}">{{ site_email }}</a>. Conservaremos la información necesaria
+        para cumplir obligaciones legales y tributarias.
+      </p>
+
+      <h2>9. Propiedad intelectual</h2>
+      <p>
+        Los textos, fotografías, logotipos y demás contenidos del sitio pertenecen a {{ site_nombre }}
+        o se utilizan con autorización. No está permitida su reproducción sin consentimiento previo.
+      </p>
+
+      <h2>10. Responsabilidad</h2>
+      <p>
+        Hacemos nuestros mejores esfuerzos para mantener la información actualizada y el sitio
+        disponible. No somos responsables por interrupciones ajenas a nuestro control, ni por el uso
+        inadecuado de los productos. La instalación de repuestos debe ser realizada por personal
+        calificado.
+      </p>
+
+      <h2>11. Modificaciones</h2>
+      <p>
+        Podemos actualizar estas condiciones en cualquier momento. La versión vigente será la publicada
+        en esta página al momento de la compra.
+      </p>
+
+      <div class="destacado">
+        <p><strong>¿Dudas?</strong> Escríbenos a <a href="mailto:{{ site_email }}">{{ site_email }}</a>
+        o revisa las <a href="{% url 'envios' %}">políticas de envío</a> y
+        <a href="{% url 'devoluciones' %}">devoluciones</a>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

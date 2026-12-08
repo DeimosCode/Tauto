@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Producto sin imagen">
+  <rect width="800" height="800" fill="#f2f4f7"/>
+  <g fill="none" stroke="#cfd5de" stroke-width="18" stroke-linecap="round">
+    <circle cx="400" cy="380" r="150"/>
+    <circle cx="400" cy="380" r="42"/>
+    <path d="M400 190v48M400 522v48M210 380h48M542 380h48M266 246l34 34M500 480l34 34M534 246l-34 34M300 480l-34 34"/>
+  </g>
+  <text x="400" y="640" font-family="Segoe UI, Arial, sans-serif" font-size="34" fill="#98a2b3" text-anchor="middle">Imagen no disponible</text>
+</svg>

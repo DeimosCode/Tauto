@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load tienda_extras %}
+{% block title %}Cómo comprar · {{ site_nombre }}{% endblock %}
+{% block description %}Aprende a comprar en {{ site_nombre }} en pocos pasos: busca tu repuesto, agrega al carrito y paga seguro con Webpay.{% endblock %}
+
+{% block content %}
+<section class="pagina-hero">
+  <div class="container">
+    <div class="eyebrow">Guía rápida</div>
+    <h1>Comprar es fácil: cuatro pasos.</h1>
+    <p class="entradilla">
+      Sin registros eternos ni letra chica. Elige tu repuesto, completa tu dirección y paga con
+      Webpay. Te avisamos por correo cuando el pedido esté en preparación y cuando esté listo.
+    </p>
+  </div>
+</section>
+
+<div class="pagina-cuerpo">
+  <div class="container">
+    <div class="pasos-compra">
+      <div class="paso-compra">
+        <div class="num">1</div>
+        <h3>Busca tu repuesto</h3>
+        <p>Usa el buscador por nombre, marca o número de parte (PN). También puedes filtrar por categoría y marca desde el catálogo.</p>
+      </div>
+      <div class="paso-compra">
+        <div class="num">2</div>
+        <h3>Agrega al carrito</h3>
+        <p>Revisa las fotos, la descripción y las especificaciones. Ajusta la cantidad y agrega el producto. Puedes seguir comprando cuando quieras.</p>
+      </div>
+      <div class="paso-compra">
+        <div class="num">3</div>
+        <h3>Completa tus datos</h3>
+        <p>Ingresa o crea tu cuenta, elige despacho a domicilio o retiro en tienda, y confirma tu dirección. Guardamos tus datos para la próxima vez.</p>
+      </div>
+      <div class="paso-compra">
+        <div class="num">4</div>
+        <h3>Paga con Webpay</h3>
+        <p>Serás redirigido a Transbank para pagar con tarjeta de crédito, débito o Redcompra. Luego vuelves a la tienda con tu comprobante.</p>
+      </div>
+    </div>
+
+    <div class="prosa" style="margin-top:36px">
+      <h2>Métodos de pago</h2>
+      <p>
+        Aceptamos Webpay Plus: tarjetas de crédito y débito de bancos chilenos, además de Redcompra.
+        El monto se calcula en nuestros servidores con los precios publicados, nunca con datos del navegador.
+      </p>
+
+      <h2>Despacho y retiro</h2>
+      <ul>
+        <li><strong>Despacho a domicilio:</strong> 2 a 5 días hábiles según comuna. Costo fijo de {{ envio_costo|clp }} y gratis en compras sobre {{ envio_gratis_desde|clp }}.</li>
+        <li><strong>Retiro en tienda:</strong> sin costo. Te avisamos cuando el pedido esté listo para retirar en {{ site_direccion }}.</li>
+      </ul>
+      <p>Revisa la <a href="{% url 'envios' %}">política de envío</a> completa para más detalles.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      <div class="faq" style="max-width:none">
+        <details open>
+          <summary>¿Necesito crear una cuenta para comprar?</summary>
+          <div class="respuesta">Sí, para pagar necesitas una cuenta. Así puedes revisar tus pedidos, guardar tu dirección y ver el estado de cada compra. Crear la cuenta toma menos de un minuto.</div>
+        </details>
+        <details>
+          <summary>¿Cómo sé si el repuesto es compatible con mi auto?</summary>
+          <div class="respuesta">Compara el número de parte (PN) con el de tu pieza original o escríbenos con marca, modelo y año. Te confirmamos compatibilidad antes de comprar.</div>
+        </details>
+        <details>
+          <summary>¿Puedo cambiar la dirección después de pagar?</summary>
+          <div class="respuesta">Si el pedido aún no sale de bodega, sí. Contáctanos lo antes posible con tu número de pedido. Una vez despachado, la dirección no se puede modificar.</div>
+        </details>
+        <details>
+          <summary>¿Qué pasa si mi pago es rechazado?</summary>
+          <div class="respuesta">No se realiza ningún cargo. Puedes intentar con otra tarjeta desde el carrito o escribirnos si el problema persiste.</div>
+        </details>
+        <details>
+          <summary>¿Emiten boleta o factura?</summary>
+          <div class="respuesta">Sí, emitimos boleta electrónica. Si necesitas factura, indícanos los datos al momento de la compra o escríbenos con tu número de pedido.</div>
+        </details>
+      </div>
+    </div>
+
+    <div class="cta-final">
+      <div>
+        <h2>¿Listo para encontrar tu repuesto?</h2>
+        <p>Explora el catálogo y aprovecha el despacho gratis sobre {{ envio_gratis_desde|clp }}.</p>
+      </div>
+      <a class="btn btn-grande" href="{% url 'lista' %}">Ir al catálogo</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
