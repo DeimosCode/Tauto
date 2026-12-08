@@ -1,13 +1,15 @@
+import os
 import shutil
 import tempfile
 import time
-from io import BytesIO
+from io import BytesIO, StringIO
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
@@ -220,6 +222,35 @@ class TiendaTests(TestCase):
         respuesta = self.client.get("/healthz/")
         self.assertEqual(respuesta.status_code, 200)
         self.assertEqual(respuesta.json(), {"status": "ok"})
+
+    def test_bootstrap_superuser_desde_variables_de_entorno(self):
+        entorno = {
+            "DJANGO_SUPERUSER_USERNAME": "bootstrap_admin",
+            "DJANGO_SUPERUSER_EMAIL": "bootstrap@test.cl",
+            "DJANGO_SUPERUSER_PASSWORD": "ClaveMuySegura2026",
+        }
+        with patch.dict(os.environ, entorno, clear=False):
+            call_command("bootstrap_superuser", stdout=StringIO())
+            # Segunda ejecución: no debe duplicarlo ni cambiar la clave.
+            call_command("bootstrap_superuser", stdout=StringIO())
+
+        usuario = User.objects.get(username="bootstrap_admin")
+        self.assertTrue(usuario.is_superuser)
+        self.assertTrue(usuario.is_staff)
+        self.assertEqual(usuario.email, "bootstrap@test.cl")
+        self.assertTrue(usuario.check_password("ClaveMuySegura2026"))
+        self.assertEqual(usuario.perfil.rol, Perfil.Rol.ADMINISTRADOR)
+        self.assertEqual(User.objects.filter(username="bootstrap_admin").count(), 1)
+
+    def test_bootstrap_superuser_no_promueve_usuario_comun(self):
+        entorno = {
+            "DJANGO_SUPERUSER_USERNAME": self.cliente.username,
+            "DJANGO_SUPERUSER_PASSWORD": "ClaveMuySegura2026",
+        }
+        with patch.dict(os.environ, entorno, clear=False):
+            call_command("bootstrap_superuser", stdout=StringIO(), stderr=StringIO())
+        self.cliente.refresh_from_db()
+        self.assertFalse(self.cliente.is_superuser)
 
     @patch("catalogo.views.webpay.crear", return_value=("https://webpay.test", "TOKEN"))
     def test_checkout_retiro_sin_direccion(self, _webpay):

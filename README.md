@@ -184,17 +184,60 @@ El proyecto ya incluye `render.yaml`, `build.sh`, `Procfile`, `.python-version`,
    - la base de datos PostgreSQL `tienda-db`,
    - `SECRET_KEY` generada automáticamente,
    - `DATABASE_URL` conectada a la base.
-4. Espera el deploy. El build ejecuta `build.sh`:
-   `pip install -r requirements.txt`, `collectstatic` y `migrate`.
-5. Entra a **Render Shell** del servicio y crea el superusuario:
-   ```bash
-   python manage.py createsuperuser
-   ```
-6. Abre `https://tu-servicio.onrender.com/admin/` y crea categorías, marcas y productos.
+4. Configura las variables **DJANGO_SUPERUSER_USERNAME**, **DJANGO_SUPERUSER_EMAIL** y
+   **DJANGO_SUPERUSER_PASSWORD** (el blueprint te las pedirá). El build crea el superusuario
+   automáticamente; no necesitas Render Shell.
+5. Espera el deploy. El build ejecuta `build.sh`:
+   `pip install -r requirements.txt`, `collectstatic`, `migrate` y
+   `python manage.py bootstrap_superuser`.
+6. Abre `https://tu-servicio.onrender.com/admin/` e ingresa con esas credenciales.
+   Luego crea categorías, marcas y productos.
 
 Ajusta en **Environment** los datos de la tienda, correo, R2 y Webpay según corresponda.
 El blueprint usa `plan: free` para partir; los servicios y bases gratuitas se suspenden o
 vencen, así que para producción cámbialo a `starter` o superior.
+
+### Crear el superusuario sin Render Shell
+
+Render Shell no está incluido en el plan gratuito. La alternativa es crear el superusuario
+durante el build con variables de entorno:
+
+```env
+DJANGO_SUPERUSER_USERNAME=admin
+DJANGO_SUPERUSER_EMAIL=tu-correo@dominio.cl
+DJANGO_SUPERUSER_PASSWORD=una-clave-larga-y-segura
+```
+
+El comando `python manage.py bootstrap_superuser`:
+
+- crea el superusuario solo si no existe,
+- no duplica ni cambia la contraseña en despliegues posteriores,
+- asigna automáticamente el rol **Administrador**,
+- no hace nada si faltan las variables.
+
+En Render:
+
+1. Ve a **Environment** del servicio.
+2. Agrega las tres variables.
+3. Ejecuta **Manual Deploy → Deploy latest commit** (o vuelve a desplegar).
+4. Revisa los logs del build: debe aparecer
+   `bootstrap_superuser: superusuario “admin” creado.`
+5. Ingresa a `/admin/`.
+
+Si ya tienes el servicio desplegado, basta con agregar las variables y hacer un nuevo deploy;
+no necesitas borrar la base.
+
+Si olvidaste la contraseña, agrega temporalmente:
+
+```env
+DJANGO_SUPERUSER_RESET_PASSWORD=1
+```
+
+y vuelve a desplegar. Después quita esa variable. Cuando ya confirmaste el acceso, elimina
+`DJANGO_SUPERUSER_PASSWORD` del panel de Render; el superusuario seguirá existiendo.
+
+Si el nombre ya está ocupado por un usuario normal, el comando se niega a promoverlo para
+evitar escalar privilegios. Usa otro `DJANGO_SUPERUSER_USERNAME`.
 
 ### Opción manual
 
@@ -230,6 +273,11 @@ EMAIL_HOST_USER=usuario
 EMAIL_HOST_PASSWORD=clave
 EMAIL_USE_TLS=1
 DEFAULT_FROM_EMAIL=ventas@mitienda.cl
+
+# Superusuario inicial (se crea en el build, sin Shell)
+DJANGO_SUPERUSER_USERNAME=admin
+DJANGO_SUPERUSER_EMAIL=tu-correo@dominio.cl
+DJANGO_SUPERUSER_PASSWORD=una-clave-larga-y-segura
 ```
 
 `RENDER_EXTERNAL_HOSTNAME` se agrega automáticamente a `ALLOWED_HOSTS` y

@@ -40,6 +40,12 @@ services:
         value: "Av. Siempre Viva 1234, Santiago"
       - key: SITE_HOURS
         value: "Lun a Vie 9:00–18:00 · Sáb 10:00–14:00"
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
       - key: ENVIO_COSTO
         value: "3990"
       - key: ENVIO_GRATIS_DESDE
